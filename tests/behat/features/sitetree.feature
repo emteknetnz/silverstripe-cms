@@ -41,6 +41,8 @@ Feature: Sitetree
     And I confirm the dialog
     Then I should see a "Published 3 pages" success toast
     When I click on the ".toast__close" element
+    # Wait a little time to ensure the last toast is cleared
+    And I wait for 2 seconds
     
     # Unpublish pages in a batch
     When I click on the "#record-2 .jstree-checkbox" element
@@ -49,6 +51,7 @@ Feature: Sitetree
     And I confirm the dialog
     Then I should see a "Unpublished 1 pages" success toast
     When I click on the ".toast__close" element
+    And I wait for 2 seconds
 
     # Unpublish and archive pages in a batch
     When I click on the "#record-3 .jstree-checkbox" element
@@ -56,8 +59,7 @@ Feature: Sitetree
     And I click on the "#Form_BatchActionsForm_action_submit" element
     # Surprisingly unpublish and archive doesn't have a dialog
     # And I confirm the dialog
-    # The following toast is there in screenshots, no idea why assertion isn't working
-    # Then I should see a "Deleted 1 pages from draft and live, and sent them to the archive" success toast
+    Then I should see a "Deleted 1 pages from draft and live, and sent them to the archive" success toast
     # We're asserting the close toast button exists at least
     When I click on the ".toast__close" element
     When I go to "/admin/pages"
