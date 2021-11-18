@@ -1,4 +1,4 @@
-name: Module CI
+name: CI
 
 on:
   push:
@@ -7,5 +7,3 @@ on:
 jobs:
   ci:
     uses: emteknetnz/github-actions-ci-cd/.github/workflows/ci.yml@dynamic
-
-# re-run build .
