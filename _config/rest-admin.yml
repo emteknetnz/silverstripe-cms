@@ -1,0 +1,29 @@
+---
+Name: cms-rest-admin
+---
+SilverStripe\Admin\Api\ResourceRegistry:
+  served_classes:
+    - class: SilverStripe\CMS\Model\SiteTree
+      name: pages
+      permission: CMS_ACCESS_CMSMain
+      sort: Sort
+      group: ParentID
+      hierarchy: true
+      variants:
+        settings:
+          method: getSettingsFields
+SilverStripe\Admin\Api\ActionRegistry:
+  actions:
+    - name: publish
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canPublish
+      handler: SilverStripe\CMS\Api\PublishPageHandler
+    - name: unpublish
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canUnpublish
+      handler: SilverStripe\CMS\Api\UnpublishPageHandler
+SilverStripe\Admin\Api\MenuBuilder:
+  component_sections:
+    SilverStripe\CMS\Controllers\CMSMain:
+      component: PageScreen
+      resources: [cms/pages]
