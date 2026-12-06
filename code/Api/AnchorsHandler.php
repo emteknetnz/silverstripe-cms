@@ -3,26 +3,27 @@
 namespace SilverStripe\CMS\Api;
 
 use SilverStripe\Admin\Api\ApiContext;
-use SilverStripe\Admin\Api\RecordResolver;
+use SilverStripe\Admin\Api\SubResourceListHandler;
 use SilverStripe\CMS\Model\SiteTree;
-use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Control\RequestHandler;
+use SilverStripe\ORM\DataObject;
 
 /**
  * Lists the anchors in a page's Content. Replaces AnchorSelectorField::anchors(), because a field has no URL.
  */
-class AnchorsHandler
+class AnchorsHandler implements SubResourceListHandler
 {
-    use Injectable;
+    public function appliesTo(DataObject $record): bool
+    {
+        return $record instanceof SiteTree;
+    }
 
     /**
      * @return array{items: string[]}
      */
-    public function list(ApiContext $context): array
+    public function listSubResource(HTTPRequest $request, ApiContext $context, RequestHandler $controller): array
     {
-        $page = $context->getRecord();
-        if (!$page instanceof SiteTree) {
-            throw RecordResolver::singleton()->createNotFound();
-        }
-        return ['items' => $page->getAnchorsOnPage()];
+        return ['items' => $context->getRecord()->getAnchorsOnPage()];
     }
 }

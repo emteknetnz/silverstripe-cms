@@ -27,3 +27,7 @@ SilverStripe\Admin\Api\MenuBuilder:
     SilverStripe\CMS\Controllers\CMSMain:
       component: PageScreen
       resources: [cms/pages]
+SilverStripe\Admin\Api\ApiController:
+  sub_resources:
+    - name: anchors
+      list: SilverStripe\CMS\Api\AnchorsHandler
