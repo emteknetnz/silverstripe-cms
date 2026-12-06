@@ -22,6 +22,10 @@ SilverStripe\Admin\Api\ActionRegistry:
       classes: [SilverStripe\CMS\Model\SiteTree]
       can: canUnpublish
       handler: SilverStripe\CMS\Api\UnpublishPageHandler
+    - name: move
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canEdit
+      handler: SilverStripe\CMS\Api\MovePageHandler
 SilverStripe\Admin\Api\MenuBuilder:
   component_sections:
     SilverStripe\CMS\Controllers\CMSMain:
