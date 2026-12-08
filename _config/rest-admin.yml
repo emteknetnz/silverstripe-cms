@@ -26,6 +26,10 @@ SilverStripe\Admin\Api\ActionRegistry:
       classes: [SilverStripe\CMS\Model\SiteTree]
       can: canEdit
       handler: SilverStripe\CMS\Api\MovePageHandler
+    - name: duplicate
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canView
+      handler: SilverStripe\CMS\Api\DuplicatePageHandler
 SilverStripe\Admin\Api\MenuBuilder:
   component_sections:
     SilverStripe\CMS\Controllers\CMSMain:
@@ -35,3 +39,6 @@ SilverStripe\Admin\Api\ApiController:
   sub_resources:
     - name: anchors
       list: SilverStripe\CMS\Api\AnchorsHandler
+SilverStripe\CMS\Model\SiteTree:
+  extensions:
+    - SilverStripe\CMS\Api\SiteTreeApiExtension
