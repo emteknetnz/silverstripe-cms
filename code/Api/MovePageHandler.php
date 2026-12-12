@@ -10,22 +10,25 @@ use SilverStripe\Control\Controller;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DB;
+use SilverStripe\Security\Member;
 use SilverStripe\SiteConfig\SiteConfig;
 
 /**
- * Action move: gives the page a new parent and position, writing the draft only, and renumbers the new siblings.
+ * Action move: gives the page a new parent and position, writing the draft only. Sort renumbers the new siblings; After shifts them in one set-based update.
  */
 class MovePageHandler
 {
     use Injectable;
 
-    private const KEYS = ['ParentID', 'Sort'];
+    private const AFTER_MESSAGE = 'After must be 0 or the ID of another page that is a child of the new parent.';
+
+    private const KEYS = ['ParentID', 'Sort', 'After'];
 
     public function handle(ApiContext $context, array $data): void
     {
         foreach (array_keys($data) as $key) {
             if (!in_array($key, MovePageHandler::KEYS, true)) {
-                throw new ApiException(422, 'field_not_writable', 'Only ParentID and Sort can be sent.', (string) $key);
+                throw new ApiException(422, 'field_not_writable', 'Only ParentID, Sort and After can be sent.', (string) $key);
             }
         }
         $parentID = $data['ParentID'] ?? null;
@@ -35,6 +38,15 @@ class MovePageHandler
         $position = $data['Sort'] ?? null;
         if (array_key_exists('Sort', $data) && (!is_int($position) || $position < 1)) {
             throw new ApiException(422, 'validation_failed', 'The position must be a whole number from 1.', 'Sort');
+        }
+        $after = $data['After'] ?? null;
+        if (array_key_exists('After', $data)) {
+            if (array_key_exists('Sort', $data)) {
+                throw new ApiException(422, 'validation_failed', 'Send either Sort or After, not both.', 'After');
+            }
+            if (!is_int($after) || $after < 0) {
+                throw new ApiException(422, 'validation_failed', MovePageHandler::AFTER_MESSAGE, 'After');
+            }
         }
         $member = $context->getMember();
         $page = $context->getRecord();
@@ -48,9 +60,43 @@ class MovePageHandler
         if ($changesRoot && !SiteConfig::current_site_config()->canCreateTopLevel($member)) {
             throw new ApiException(403, 'forbidden', 'You cannot add or remove pages at the top level.', 'ParentID');
         }
+        $afterSort = array_key_exists('After', $data) ? $this->findAfterSort($page, $parentID, $after, $member) : null;
         $page->ParentID = $parentID;
         $page->write();
-        $this->renumberSiblings($page, $position);
+        if ($afterSort !== null) {
+            $this->placeAfter($page, $afterSort);
+        } else {
+            $this->renumberSiblings($page, $position);
+        }
+    }
+
+    /**
+     * Returns the Sort to place the page after: that of the sibling, or 0 for first (a Sort below 1 would be replaced by SiteTree::onBeforeWrite() on the next save). A sibling that is missing,
+     * hidden, not a child of the new parent or the page itself give the same answer.
+     */
+    private function findAfterSort(SiteTree $page, int $parentID, int $after, Member $member): int
+    {
+        if ($after === 0) {
+            return 0;
+        }
+        $sibling = (string) $after === (string) $page->ID ? null : SiteTree::get()->filter(['ID' => $after, 'ParentID' => $parentID])->first();
+        if (!$sibling || !$sibling->canView($member)) {
+            throw new ApiException(422, 'validation_failed', MovePageHandler::AFTER_MESSAGE, 'After');
+        }
+        return (int) $sibling->Sort;
+    }
+
+    /**
+     * Shifts every sibling below the anchor up by one and puts the page in the gap: two writes whatever the sibling count.
+     */
+    private function placeAfter(SiteTree $page, int $afterSort): void
+    {
+        $table = DataObject::getSchema()->tableName(SiteTree::class);
+        DB::prepared_query(
+            "UPDATE \"$table\" SET \"Sort\" = \"Sort\" + 1 WHERE \"ParentID\" = ? AND \"Sort\" > ? AND \"ID\" <> ?",
+            [$page->ParentID, $afterSort, $page->ID]
+        );
+        DB::prepared_query("UPDATE \"$table\" SET \"Sort\" = ? WHERE \"ID\" = ?", [$afterSort + 1, $page->ID]);
     }
 
     /**
