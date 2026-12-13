@@ -1,8 +1,8 @@
 {
-    "CMS.ALERTCLASSNAME": "Tegund siðu verður uppfært eftir vistun síðu",
-    "CMS.AddSubPage": "Bæta við nýrri síðu hér",
-    "CMS.Duplicate": "Fjölfalda",
-    "CMS.EditPage": "Breyta",
-    "CMS.ThisPageAndSubpages": "Þessi síða og undirsíður",
-    "CMS.ThisPageOnly": "Aðeins þessi síða"
+  "CMS.ALERTCLASSNAME": "Tegund siðu verður uppfært eftir vistun síðu",
+  "CMS.AddSubPage": "Bæta við nýrri síðu hér",
+  "CMS.Duplicate": "Fjölfalda",
+  "CMS.EditPage": "Breyta",
+  "CMS.ThisPageAndSubpages": "Þessi síða og undirsíður",
+  "CMS.ThisPageOnly": "Aðeins þessi síða"
 }

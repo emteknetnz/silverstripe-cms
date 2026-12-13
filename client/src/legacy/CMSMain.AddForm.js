@@ -1,6 +1,6 @@
 import $ from 'jquery';
 
-$.entwine('ss', function($){
+$.entwine('ss', function ($) {
   $('.TreeDropdownField').entwine({
     OldValue: null,
   });
@@ -9,17 +9,19 @@ $.entwine('ss', function($){
     onmatch() {
       this._super();
       $('.cms-add-form').updateTypeList();
-    }
+    },
   });
 
   /**
    * Reset the parent node selection if the type is set back to "toplevel page",
    * to avoid submitting inconsistent state.
    */
-  $(".cms-add-form .parent-mode :input").entwine({
-    onclick: function(e) {
-      var parentField = this.closest('form').find('#Form_AddForm_ParentID_Holder .TreeDropdownField');
-      if(this.val() == 'top') {
+  $('.cms-add-form .parent-mode :input').entwine({
+    onclick: function (e) {
+      var parentField = this.closest('form').find(
+        '#Form_AddForm_ParentID_Holder .TreeDropdownField',
+      );
+      if (this.val() == 'top') {
         parentField.setOldValue(parentField.getValue());
         parentField.setValue(0);
       } else {
@@ -28,32 +30,35 @@ $.entwine('ss', function($){
       }
       parentField.refresh();
       parentField.trigger('change');
-    }
+    },
   });
 
-  $(".cms-add-form").entwine({
+  $('.cms-add-form').entwine({
     ParentCache: {}, // Cache allowed children for each selected page
-    onadd: function() {
+    onadd: function () {
       var self = this;
       // See SelectionGroup.js for logic which hides / shows ParentID
-      this.find('#Form_AddForm_ParentID_Holder .TreeDropdownField').on('change', function() {
+      this.find('#Form_AddForm_ParentID_Holder .TreeDropdownField').on(
+        'change',
+        function () {
+          self.updateTypeList();
+        },
+      );
+      this.find('.SelectionGroup.parent-mode').on('change', function () {
         self.updateTypeList();
       });
-      this.find(".SelectionGroup.parent-mode").on('change',  function() {
-        self.updateTypeList();
-      });
-      if ($(".cms-add-form .parent-mode :input").val() == 'top') {
+      if ($('.cms-add-form .parent-mode :input').val() == 'top') {
         this.updateTypeList();
       }
     },
-    loadCachedChildren: function(parentID) {
+    loadCachedChildren: function (parentID) {
       var cache = this.getParentCache();
-      if(typeof cache[parentID] !== 'undefined') {
+      if (typeof cache[parentID] !== 'undefined') {
         return cache[parentID];
       }
       return null;
     },
-    saveCachedChildren: function(parentID, children) {
+    saveCachedChildren: function (parentID, children) {
       var cache = this.getParentCache();
       cache[parentID] = children;
       this.setParentCache(cache);
@@ -64,55 +69,54 @@ $.entwine('ss', function($){
      * are updated on-demand.
      * Similar implementation to LeftAndMain.Tree.js.
      */
-    updateTypeList: function() {
+    updateTypeList: function () {
       var hints = this.data('hints'),
         parentTree = this.find('#Form_AddForm_ParentID'),
-        parentMode = this.find("input[name=ParentModeField]:checked").val(),
+        parentMode = this.find('input[name=ParentModeField]:checked').val(),
         metadata = parentTree.data('metadata'),
-        id = (parentMode === 'child')
-          ? parentTree.getValue()
-          : null,
+        id = parentMode === 'child' ? parentTree.getValue() : null,
         newClassName = metadata ? metadata.ClassName : null,
-        hintKey = (newClassName && parentMode === 'child' && id)
-          ? newClassName
-          : 'Root',
-        hint = (typeof hints[hintKey] !== 'undefined') ? hints[hintKey] : null,
+        hintKey =
+          newClassName && parentMode === 'child' && id ? newClassName : 'Root',
+        hint = typeof hints[hintKey] !== 'undefined' ? hints[hintKey] : null,
         self = this,
-        defaultChildClass = (hint && typeof hint.defaultChild !== 'undefined')
-          ? hint.defaultChild
-          : null,
+        defaultChildClass =
+          hint && typeof hint.defaultChild !== 'undefined'
+            ? hint.defaultChild
+            : null,
         disallowedChildren = [];
 
-      if(id) {
+      if (id) {
         // Prevent interface operations
-        if(this.hasClass('loading')) return;
+        if (this.hasClass('loading')) return;
         this.addClass('loading');
 
         // Use cached data if available
         disallowedChildren = this.loadCachedChildren(id);
-        if(disallowedChildren !== null) {
+        if (disallowedChildren !== null) {
           this.updateSelectionFilter(disallowedChildren, defaultChildClass);
           this.removeClass('loading');
           return;
         }
         $.ajax({
           url: self.data('childfilter'),
-          data: {'ParentID': id},
-          success: function(data) {
+          data: { ParentID: id },
+          success: function (data) {
             // reload current form and tree
             self.saveCachedChildren(id, data);
             self.updateSelectionFilter(data, defaultChildClass);
           },
-          complete: function() {
+          complete: function () {
             self.removeClass('loading');
-          }
+          },
         });
 
         return false;
       } else {
-        disallowedChildren = (hint && typeof hint.disallowedChildren !== 'undefined')
-          ? hint.disallowedChildren
-          : [];
+        disallowedChildren =
+          hint && typeof hint.disallowedChildren !== 'undefined'
+            ? hint.disallowedChildren
+            : [];
         this.updateSelectionFilter(disallowedChildren, defaultChildClass);
       }
     },
@@ -122,10 +126,14 @@ $.entwine('ss', function($){
      * @param {Array} disallowedChildren
      * @param {string} defaultChildClass
      */
-    updateSelectionFilter: function(disallowedChildren, defaultChildClass) {
-      var currentSelection = this.find('#Form_AddForm_RecordType div.radio.selected')[0];
+    updateSelectionFilter: function (disallowedChildren, defaultChildClass) {
+      var currentSelection = this.find(
+        '#Form_AddForm_RecordType div.radio.selected',
+      )[0];
       if (!currentSelection) {
-        currentSelection = this.find('#Form_AddForm_RecordType div.radio input:checked').parents('div.radio')[0];
+        currentSelection = this.find(
+          '#Form_AddForm_RecordType div.radio input:checked',
+        ).parents('div.radio')[0];
       }
       var keepSelection = false;
 
@@ -133,7 +141,7 @@ $.entwine('ss', function($){
       var allAllowed = null; // troolian
       this.find('#Form_AddForm_RecordType div.radio').each(function (i, el) {
         var className = $(this).find('input').val(),
-          isAllowed = ($.inArray(className, disallowedChildren) === -1);
+          isAllowed = $.inArray(className, disallowedChildren) === -1;
 
         // Avoid changing the selected record type if still allowed
         if (el === currentSelection && isAllowed) {
@@ -141,10 +149,10 @@ $.entwine('ss', function($){
         }
 
         $(this).setEnabled(isAllowed);
-        if(!isAllowed) {
+        if (!isAllowed) {
           $(this).setSelected(false);
         }
-        if(allAllowed === null) {
+        if (allAllowed === null) {
           allAllowed = isAllowed;
         } else {
           allAllowed = allAllowed && isAllowed;
@@ -155,33 +163,39 @@ $.entwine('ss', function($){
       if (keepSelection) {
         var selectedEl = $(currentSelection);
       } else if (defaultChildClass) {
-        var selectedEl = this
-          .find('#Form_AddForm_RecordType div.radio input[value=' + defaultChildClass + ']')
-          .parents('div.radio');
+        var selectedEl = this.find(
+          '#Form_AddForm_RecordType div.radio input[value=' +
+            defaultChildClass +
+            ']',
+        ).parents('div.radio');
       } else {
-        var selectedEl = this.find('#Form_AddForm_RecordType div.radio:not(.disabled):first');
+        var selectedEl = this.find(
+          '#Form_AddForm_RecordType div.radio:not(.disabled):first',
+        );
       }
       selectedEl.setSelected(true);
       selectedEl.siblings().setSelected(false);
 
       // Disable the "Create" button if none of the record types are available
-      if(this.find('#Form_AddForm_RecordType div.radio:not(.disabled)').length) {
+      if (
+        this.find('#Form_AddForm_RecordType div.radio:not(.disabled)').length
+      ) {
         this.find('button[name=action_doAdd]').removeAttr('disabled');
       } else {
         this.find('button[name=action_doAdd]').attr('disabled', 'disabled');
       }
 
       this.find('.message-restricted')[allAllowed ? 'hide' : 'show']();
-    }
+    },
   });
 
-  $(".cms-add-form #Form_AddForm_RecordType div.radio").entwine({
-    onclick: function(e) {
+  $('.cms-add-form #Form_AddForm_RecordType div.radio').entwine({
+    onclick: function (e) {
       this.setSelected(true);
     },
-    setSelected: function(bool) {
+    setSelected: function (bool) {
       var input = this.find('input');
-      if(bool && !input.is(':disabled')) {
+      if (bool && !input.is(':disabled')) {
         this.siblings().setSelected(false);
         this.toggleClass('selected', true);
         input.prop('checked', true);
@@ -190,22 +204,28 @@ $.entwine('ss', function($){
         input.prop('checked', false);
       }
     },
-    setEnabled: function(bool) {
+    setEnabled: function (bool) {
       $(this).toggleClass('disabled', !bool);
-      if(!bool) {
-        $(this).find('input').attr('disabled',  'disabled').removeAttr('checked');
+      if (!bool) {
+        $(this)
+          .find('input')
+          .attr('disabled', 'disabled')
+          .removeAttr('checked');
       } else {
         $(this).find('input').removeAttr('disabled');
       }
-    }
+    },
   });
 
-  $(".cms-content-addpage-button").entwine({
-    onclick: function(e) {
-      var tree = $('.cms-tree'), list = $('.cms-list'), parentId = 0, extraParams;
+  $('.cms-content-addpage-button').entwine({
+    onclick: function (e) {
+      var tree = $('.cms-tree'),
+        list = $('.cms-list'),
+        parentId = 0,
+        extraParams;
 
       // Choose parent ID either from tree or list view, depending which is visible
-      if(tree.is(':visible')) {
+      if (tree.is(':visible')) {
         var selected = tree.jstree('get_selected');
         parentId = selected ? $(selected[0]).data('id') : null;
       } else if ($('.cms-tree-view').length) {
@@ -214,15 +234,22 @@ $.entwine('ss', function($){
       } else {
         // The GridField is named after the model being managed, so match on the state suffix only
         var state = list.find('input[name$="[GridState]"]').val();
-        if(state) {
+        if (state) {
           parentId = parseInt(JSON.parse(state).ParentID, 10);
         }
       }
 
-      var data = {selector: this.data('targetPanel'),pjax: this.data('pjax')}, url;
-      if(parentId) {
+      var data = {
+          selector: this.data('targetPanel'),
+          pjax: this.data('pjax'),
+        },
+        url;
+      if (parentId) {
         extraParams = this.data('extraParams') ? this.data('extraParams') : '';
-        url = $.path.addSearchParams(i18n.sprintf(this.data('urlAddpage'), parentId), extraParams);
+        url = $.path.addSearchParams(
+          i18n.sprintf(this.data('urlAddpage'), parentId),
+          extraParams,
+        );
       } else {
         url = this.attr('href');
       }
@@ -234,6 +261,6 @@ $.entwine('ss', function($){
 
       // $('.cms-page-add-form-dialog').dialog('open');
       // e.preventDefault();
-    }
+    },
   });
 });

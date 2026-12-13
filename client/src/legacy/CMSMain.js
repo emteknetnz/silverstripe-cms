@@ -8,25 +8,26 @@ import { joinUrlPaths } from 'lib/urls';
  * An example is 'bulk actions' on the Pages view.
  */
 $.entwine('ss', function ($) {
-
   const VIEW_TYPE_TREE = 'treeview';
   const VIEW_TYPE_LIST = 'listview';
 
-	// Faux three column layout
-	$('.cms-content-header-info').entwine({
-		'from .cms-panel': {
-			// Keep the header info's width synced with the TreeView panel's width.
-			ontoggle: function (e) {
-				var $treeViewPanel = this.closest('.cms-content').find(e.target);
+  // Faux three column layout
+  $('.cms-content-header-info').entwine({
+    'from .cms-panel': {
+      // Keep the header info's width synced with the TreeView panel's width.
+      ontoggle: function (e) {
+        var $treeViewPanel = this.closest('.cms-content').find(e.target);
 
-				if ($treeViewPanel.length === 0) {
-					return;
-				}
+        if ($treeViewPanel.length === 0) {
+          return;
+        }
 
-				this.parent()[$treeViewPanel.hasClass('collapsed') ? 'addClass' : 'removeClass']('collapsed');
-			}
-		}
-	});
+        this.parent()[
+          $treeViewPanel.hasClass('collapsed') ? 'addClass' : 'removeClass'
+        ]('collapsed');
+      },
+    },
+  });
 
   /**
    * Override super's `onadd` to modify url base the previously select view
@@ -35,12 +36,13 @@ $.entwine('ss', function ($) {
    * See $('.cms .cms-panel-link') in LeftAndMain.js
    */
   $('.cms-panel-deferred.cms-content-view').entwine({
-    onadd: function() {
-      if(this.data('no-ajax')) {
+    onadd: function () {
+      if (this.data('no-ajax')) {
         return;
       }
-      var viewType = localStorage.getItem('ss.pages-view-type') || VIEW_TYPE_TREE;
-      if(this.closest('.cms-content-tools').length > 0) {
+      var viewType =
+        localStorage.getItem('ss.pages-view-type') || VIEW_TYPE_TREE;
+      if (this.closest('.cms-content-tools').length > 0) {
         // Always use treeview when in page edit mode
         viewType = VIEW_TYPE_TREE;
       }
@@ -55,123 +57,124 @@ $.entwine('ss', function ($) {
 
       this.data('url', url + location.search);
       this._super();
-    }
+    },
   });
 
   // Customise tree / list view pjax tab loading
   // See $('.cms .cms-panel-link') in LeftAndMain.js
   $('.cms .page-view-link').entwine({
-    onclick: function(e){
+    onclick: function (e) {
       e.preventDefault();
 
       const viewType = $(this).data('view');
       const $contentView = this.closest('.cms-content-view');
       const url = $contentView.data(`url-${viewType}`);
-      const isContentViewInSidebar = $contentView.closest('.cms-content-tools').length !== 0;
+      const isContentViewInSidebar =
+        $contentView.closest('.cms-content-tools').length !== 0;
 
       localStorage.setItem('ss.pages-view-type', viewType);
-      if(isContentViewInSidebar && viewType === VIEW_TYPE_LIST) {
-        const baseUrl = $('base').attr('href') || '';  // Edge17 and IE11 need absolute path
-        window.location.assign(joinUrlPaths(baseUrl, $contentView.data('url-listviewroot')));
+      if (isContentViewInSidebar && viewType === VIEW_TYPE_LIST) {
+        const baseUrl = $('base').attr('href') || ''; // Edge17 and IE11 need absolute path
+        window.location.assign(
+          joinUrlPaths(baseUrl, $contentView.data('url-listviewroot')),
+        );
 
         return;
       }
 
       $contentView.data('url', url + location.search);
       $contentView.redraw();
-    }
+    },
   });
 
   $('.cms .cms-clear-filter').entwine({
-    onclick: function(e) {
+    onclick: function (e) {
       e.preventDefault();
       window.location = $(this).prop('href');
-    }
+    },
   });
 
+  $('.cms-content-toolbar').entwine({
+    onmatch: function () {
+      var self = this;
 
-	$('.cms-content-toolbar').entwine({
+      this._super();
 
-		onmatch: function () {
-			var self = this;
+      // Initialise the buttons
+      $.each(this.find('.cms-actions-buttons-row .tool-button'), function () {
+        var $button = $(this),
+          toolId = $button.data('toolid'),
+          isActive = $button.hasClass('active');
 
-			this._super();
+        // We don't care about tools that don't have a related 'action'.
+        if (toolId !== void 0) {
+          // Set the tool to its closed state.
+          $button.data('active', false).removeClass('active');
+          $('#' + toolId).hide();
 
-			// Initialise the buttons
-			$.each(this.find('.cms-actions-buttons-row .tool-button'), function () {
-				var $button = $(this),
-					toolId = $button.data('toolid'),
-					isActive = $button.hasClass('active');
+          self.bindActionButtonEvents($button);
+        }
+      });
+    },
 
-				// We don't care about tools that don't have a related 'action'.
-				if (toolId !== void 0) {
-					// Set the tool to its closed state.
-					$button.data('active', false).removeClass('active');
-					$('#' + toolId).hide();
+    onunmatch: function () {
+      var self = this;
 
-					self.bindActionButtonEvents($button);
-				}
-			});
-		},
+      this._super();
 
-		onunmatch: function () {
-			var self = this;
+      $.each(this.find('.cms-actions-buttons-row .tool-button'), function () {
+        var $button = $(this);
+        self.unbindActionButtonEvents($button);
+      });
+    },
 
-			this._super();
+    /**
+     * @func bindActionButtonEvents
+     * @param {object} $button
+     * @desc Add event handlers in the '.cmsContentToolbar' namespace.
+     */
+    bindActionButtonEvents: function ($button) {
+      var self = this;
 
-			$.each(this.find('.cms-actions-buttons-row .tool-button'), function () {
-				var $button = $(this);
-				self.unbindActionButtonEvents($button);
-			});
-		},
+      $button.on('click.cmsContentToolbar', function (e) {
+        self.showHideTool($button);
+      });
+    },
 
-		/**
-		 * @func bindActionButtonEvents
-		 * @param {object} $button
-		 * @desc Add event handlers in the '.cmsContentToolbar' namespace.
-		 */
-		bindActionButtonEvents: function ($button) {
-			var self = this;
+    /**
+     * @func unbindActionButtonEvents
+     * @param {object} $button
+     * @desc Remove all event handlers in the '.cmsContentToolbar' namespace.
+     */
+    unbindActionButtonEvents: function ($button) {
+      $button.off('.cmsContentToolbar');
+    },
 
-			$button.on('click.cmsContentToolbar', function (e) {
-				self.showHideTool($button);
-			});
-		},
+    /**
+     * @func showTool
+     * @param {object} $button
+     * @desc Show a tool in the tools row. Hides all other tools.
+     */
+    showHideTool: function ($button) {
+      var isActive = $button.data('active'),
+        toolId = $button.data('toolid'),
+        $action = $('#' + toolId);
 
-		/**
-		 * @func unbindActionButtonEvents
-		 * @param {object} $button
-		 * @desc Remove all event handlers in the '.cmsContentToolbar' namespace.
-		 */
-		unbindActionButtonEvents: function ($button) {
-			$button.off('.cmsContentToolbar');
-		},
+      // Hide all tools except the one passed as a param,
+      // which gets handled separately.
+      $.each(this.find('.cms-actions-buttons-row .tool-button'), function () {
+        var $currentButton = $(this),
+          $currentAction = $('#' + $currentButton.data('toolid'));
 
-		/**
-		 * @func showTool
-		 * @param {object} $button
-		 * @desc Show a tool in the tools row. Hides all other tools.
-		 */
-		showHideTool: function ($button) {
-			var isActive = $button.data('active'),
-				toolId = $button.data('toolid'),
-				$action = $('#' + toolId);
+        if ($currentButton.data('toolid') !== toolId) {
+          $currentAction.hide();
+          $currentButton.data('active', false);
+        }
+      });
 
-			// Hide all tools except the one passed as a param,
-			// which gets handled separately.
-			$.each(this.find('.cms-actions-buttons-row .tool-button'), function () {
-				var $currentButton = $(this),
-					$currentAction = $('#' + $currentButton.data('toolid'));
-
-				if ($currentButton.data('toolid') !== toolId) {
-					$currentAction.hide();
-					$currentButton.data('active', false);
-				}
-			});
-
-			$button[isActive ? 'removeClass' : 'addClass']('active');
-			$action[isActive ? 'hide' : 'show']();
-			$button.data('active', !isActive);
-		}
-	});
+      $button[isActive ? 'removeClass' : 'addClass']('active');
+      $action[isActive ? 'hide' : 'show']();
+      $button.data('active', !isActive);
+    },
+  });
 });

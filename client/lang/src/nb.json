@@ -1,10 +1,10 @@
 {
-    "CMS.ALERTCLASSNAME": "Sidetypen vil bare bli oppdatert når siden blir lagret",
-    "CMS.AddSubPage": "Legg til ny side her",
-    "CMS.Duplicate": "Dupliser",
-    "CMS.EditPage": "Rediger",
-    "CMS.RollbackToVersion": "Vil du virkelig rulle tilbake til versjon #%s av denne siden?",
-    "CMS.ShowAsList": "Vis undersider som en liste",
-    "CMS.ThisPageAndSubpages": "Denne siden og undersider",
-    "CMS.ThisPageOnly": "Bare denne siden"
+  "CMS.ALERTCLASSNAME": "Sidetypen vil bare bli oppdatert når siden blir lagret",
+  "CMS.AddSubPage": "Legg til ny side her",
+  "CMS.Duplicate": "Dupliser",
+  "CMS.EditPage": "Rediger",
+  "CMS.RollbackToVersion": "Vil du virkelig rulle tilbake til versjon #%s av denne siden?",
+  "CMS.ShowAsList": "Vis undersider som en liste",
+  "CMS.ThisPageAndSubpages": "Denne siden og undersider",
+  "CMS.ThisPageOnly": "Bare denne siden"
 }

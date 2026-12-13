@@ -8,15 +8,6 @@
   "engines": {
     "node": ">=24"
   },
-  "scripts": {
-    "build": "yarn && yarn lint && yarn test && rm -rf client/dist && NODE_ENV=production webpack --mode production --bail --progress",
-    "dev": "NODE_ENV=development webpack --progress",
-    "watch": "NODE_ENV=development webpack --watch --progress",
-    "css": "WEBPACK_CHILD=css npm run build",
-    "test": "jest",
-    "coverage": "jest --coverage",
-    "lint": "eslint client/src && stylelint client/src"
-  },
   "repository": {
     "type": "git",
     "url": "git://github.com/silverstripe/silverstripe-cms.git"
@@ -32,13 +23,10 @@
   },
   "homepage": "https://github.com/silverstripe/silverstripe-cms#readme",
   "dependencies": {
-    "@popperjs/core": "^2.11.6",
     "@silverstripe/admin": "workspace:*",
-    "bootstrap": "^5.2.0",
     "classnames": "^2.3.2",
     "deep-freeze-strict": "^1.1.1",
     "isomorphic-fetch": "^3.0.0",
-    "merge": "^2.1.1",
     "prop-types": "^15.8.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
@@ -51,26 +39,5 @@
   },
   "browserslist": [
     "defaults"
-  ],
-  "jest": {
-    "testEnvironment": "jsdom",
-    "roots": [
-      "client/src"
-    ],
-    "moduleDirectories": [
-      "client/src",
-      "node_modules",
-      "../admin/client/src",
-      "../admin",
-      "vendor/silverstripe/admin/client/src",
-      "vendor/silverstripe/admin",
-      "node_modules/@silverstripe/webpack-config/node_modules"
-    ],
-    "testMatch": [
-      "**/tests/**/*-test.js?(x)"
-    ],
-    "transform": {
-      ".*": "babel-jest"
-    }
-  }
+  ]
 }

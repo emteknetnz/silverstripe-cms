@@ -310,8 +310,8 @@ class ContentController extends Controller
 
         if (Director::isDev() || Permission::check('CMS_ACCESS_CMSMain') || Permission::check('VIEW_DRAFT_CONTENT')) {
             if ($this->dataRecord) {
-                Requirements::css('silverstripe/cms: client/dist/styles/SilverStripeNavigator.css');
-                Requirements::javascript('silverstripe/cms: client/dist/js/SilverStripeNavigator.js');
+                Requirements::css('silverstripe/cms: client/static/styles/SilverStripeNavigator.css');
+                Requirements::javascript('silverstripe/cms: client/static/js/SilverStripeNavigator.js');
 
                 $return = $nav = SilverStripeNavigator::get_for_record($this->dataRecord);
                 $items = $return['items'];
@@ -352,7 +352,7 @@ HTML;
             // On live sites we should still see the archived message
         } else {
             if ($date = Versioned::current_archived_date()) {
-                Requirements::css('silverstripe/cms: client/dist/styles/SilverStripeNavigator.css');
+                Requirements::css('silverstripe/cms: client/static/styles/SilverStripeNavigator.css');
                 /** @var DBDatetime $dateObj */
                 $dateObj = DBField::create_field('Datetime', $date);
                 // $dateObj->setVal($date);

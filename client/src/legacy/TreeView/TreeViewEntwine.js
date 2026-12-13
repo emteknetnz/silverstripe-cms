@@ -12,7 +12,12 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import Config from 'lib/Config';
 import { loadComponent } from 'lib/Injector';
-import { createCallbackProps, createLoginDialogGuard, getLinkQuery, loadPanelAndReport } from './treeViewProps';
+import {
+  createCallbackProps,
+  createLoginDialogGuard,
+  getLinkQuery,
+  loadPanelAndReport,
+} from './treeViewProps';
 
 // Every mount shares `reloadKey` and `reloadIds`, so a tree that mounts again after a panel load keeps its loaded
 // items.
@@ -90,11 +95,16 @@ jQuery.entwine('ss', ($) => {
       const isSidePanel = this.closest('.cms-content-tools').length > 0;
       // When the member prefers the list view, client/src/legacy/CMSMain.js loads that view in place of this element.
       // The side panel always shows the tree view.
-      if (!isSidePanel && localStorage.getItem('ss.pages-view-type') === 'listview') {
+      if (
+        !isSidePanel &&
+        localStorage.getItem('ss.pages-view-type') === 'listview'
+      ) {
         return;
       }
       const cmsContent = this.closest('.cms-content').attr('id');
-      this.setComponent(loadComponent('TreeView', cmsContent ? { context: cmsContent } : {}));
+      this.setComponent(
+        loadComponent('TreeView', cmsContent ? { context: cmsContent } : {}),
+      );
       this.setReactRoot(createRoot(this[0]));
       // The functions in the props keep one identity for the life of the mount. A render with new functions renders
       // every item of the tree again.
@@ -104,7 +114,9 @@ jQuery.entwine('ss', ($) => {
         titleRowText: this.attr('data-title-row-text'),
         isSidePanel,
         ...createCallbackProps({
-          endpointUrl: Config.getSection('SilverStripe\\CMS\\Controllers\\PageTreeController').url,
+          endpointUrl: Config.getSection(
+            'SilverStripe\\CMS\\Controllers\\PageTreeController',
+          ).url,
           treeQueryString: getLinkQuery(this.attr('data-search-link')),
           getCurrentId,
           getQueryString: () => window.location.search,
@@ -136,7 +148,8 @@ jQuery.entwine('ss', ($) => {
             currentId={getCurrentId()}
             reloadKey={reloadKey}
             reloadIds={reloadIds}
-          />);
+          />,
+        );
       });
     },
   });

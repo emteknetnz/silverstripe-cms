@@ -4,3 +4,7 @@ vendor
 /**/*.js.map
 /**/*.css.map
 /.yarn/
+/client/dist/
+/node_modules/
+.eslintcache
+.stylelintcache

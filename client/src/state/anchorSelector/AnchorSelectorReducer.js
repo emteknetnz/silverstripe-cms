@@ -7,7 +7,10 @@ import anchorSelectorStates from './AnchorSelectorStates';
  */
 const initialState = deepFreeze({ pages: [] });
 
-export default function anchorSelectorReducer(state = initialState, action = null) {
+export default function anchorSelectorReducer(
+  state = initialState,
+  action = null,
+) {
   /**
    * Update details for the page
    *
@@ -19,13 +22,13 @@ export default function anchorSelectorReducer(state = initialState, action = nul
     const id = action.payload.pageId;
     return deepFreeze({
       pages: [
-        ...state.pages.filter(next => next.id !== id),
+        ...state.pages.filter((next) => next.id !== id),
         {
           id,
           loadingState,
           anchors,
         },
-      ].sort((left, right) => (left.id - right.id)),
+      ].sort((left, right) => left.id - right.id),
     });
   };
 

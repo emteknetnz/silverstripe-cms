@@ -1,6 +1,11 @@
 /* global jest, test, expect, beforeEach */
 import backend from 'lib/Backend';
-import { createCallbackProps, createLoginDialogGuard, getLinkQuery, loadPanelAndReport } from '../treeViewProps';
+import {
+  createCallbackProps,
+  createLoginDialogGuard,
+  getLinkQuery,
+  loadPanelAndReport,
+} from '../treeViewProps';
 
 jest.mock('lib/Backend', () => ({
   __esModule: true,
@@ -11,7 +16,11 @@ beforeEach(() => {
   backend.get.mockReset();
 });
 
-const baseItem = { id: 3, editUrl: 'admin/pages/edit/show/3?stage=Stage', listViewUrl: 'admin/pages?ParentID=3' };
+const baseItem = {
+  id: 3,
+  editUrl: 'admin/pages/edit/show/3?stage=Stage',
+  listViewUrl: 'admin/pages?ParentID=3',
+};
 
 function makeProps(overrides = {}) {
   const options = {
@@ -35,20 +44,30 @@ function makeHttpError(status, headers = {}) {
 }
 
 test('createCallbackProps fetches children and paths as XHR from the endpoint URL', async () => {
-  backend.get.mockResolvedValue({ json: () => Promise.resolve({ nodes: [], path: [] }) });
+  backend.get.mockResolvedValue({
+    json: () => Promise.resolve({ nodes: [], path: [] }),
+  });
   const { props } = makeProps();
 
   await props.fetchChildren(0);
   await props.fetchPath(14);
 
   expect(backend.get.mock.calls).toEqual([
-    ['admin/pages/tree/children/0', { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }],
-    ['admin/pages/tree/14', { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }],
+    [
+      'admin/pages/tree/children/0',
+      { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    ],
+    [
+      'admin/pages/tree/14',
+      { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+    ],
   ]);
 });
 
 test('createCallbackProps adds the tree query string to the requests for children and paths', async () => {
-  backend.get.mockResolvedValue({ json: () => Promise.resolve({ nodes: [], path: [] }) });
+  backend.get.mockResolvedValue({
+    json: () => Promise.resolve({ nodes: [], path: [] }),
+  });
   const { props } = makeProps({ treeQueryString: 'ParentID=3&Scope=12' });
 
   await props.fetchChildren(0);
@@ -62,13 +81,19 @@ test('createCallbackProps adds the tree query string to the requests for childre
 
 test('createCallbackProps resolves with the value under each response key', async () => {
   const { props } = makeProps();
-  backend.get.mockResolvedValueOnce({ json: () => Promise.resolve({ nodes: [{ id: 1 }] }) });
+  backend.get.mockResolvedValueOnce({
+    json: () => Promise.resolve({ nodes: [{ id: 1 }] }),
+  });
   await expect(props.fetchChildren(0)).resolves.toEqual([{ id: 1 }]);
 
-  backend.get.mockResolvedValueOnce({ json: () => Promise.resolve({ nodes: [], limited: true }) });
+  backend.get.mockResolvedValueOnce({
+    json: () => Promise.resolve({ nodes: [], limited: true }),
+  });
   await expect(props.fetchChildren(3)).resolves.toEqual([]);
 
-  backend.get.mockResolvedValueOnce({ json: () => Promise.resolve({ node: { id: 14 }, path: [2, 3] }) });
+  backend.get.mockResolvedValueOnce({
+    json: () => Promise.resolve({ node: { id: 14 }, path: [2, 3] }),
+  });
   await expect(props.fetchPath(14)).resolves.toEqual([2, 3]);
 });
 
@@ -82,7 +107,9 @@ test('createCallbackProps rejects a failed fetch, and opens the log-in dialog on
   await expect(props.fetchChildren(0)).rejects.toThrow('Forbidden');
   expect(options.showLoginDialog).not.toHaveBeenCalled();
 
-  backend.get.mockRejectedValueOnce(makeHttpError(403, { 'X-Reauthenticate': '1' }));
+  backend.get.mockRejectedValueOnce(
+    makeHttpError(403, { 'X-Reauthenticate': '1' }),
+  );
   await expect(props.fetchChildren(0)).rejects.toThrow('Forbidden');
   expect(options.showLoginDialog).toHaveBeenCalledTimes(1);
 });
@@ -91,12 +118,18 @@ test("onOpen loads the page with the current query string in place of the item's
   const request = {};
   const { props, options } = makeProps({ loadPanel: jest.fn(() => request) });
   expect(props.onOpen(baseItem)).toBe(request);
-  expect(options.loadPanel).toHaveBeenCalledWith('admin/pages/edit/show/3?locale=en_NZ');
-  expect(makeProps({ loadPanel: () => false }).props.onOpen(baseItem)).toBe(false);
+  expect(options.loadPanel).toHaveBeenCalledWith(
+    'admin/pages/edit/show/3?locale=en_NZ',
+  );
+  expect(makeProps({ loadPanel: () => false }).props.onOpen(baseItem)).toBe(
+    false,
+  );
 
   const noQuery = makeProps({ getQueryString: () => '' });
   noQuery.props.onOpen(baseItem);
-  expect(noQuery.options.loadPanel).toHaveBeenCalledWith('admin/pages/edit/show/3');
+  expect(noQuery.options.loadPanel).toHaveBeenCalledWith(
+    'admin/pages/edit/show/3',
+  );
 });
 
 test('onOpen reads the open page when clicked and skips it, returning false', () => {
@@ -112,7 +145,10 @@ test('onOpen reads the open page when clicked and skips it, returning false', ()
 
 // Create a jQuery-like container.
 // The `loadPanel()` of this container starts a state change or not, like the legacy `loadPanel()`.
-function makePanelContainer({ hasStateChangeStarted = true, request = null } = {}) {
+function makePanelContainer({
+  hasStateChangeStarted = true,
+  request = null,
+} = {}) {
   const handlers = new Set();
   return {
     handlers,
@@ -134,9 +170,14 @@ test('loadPanelAndReport returns the panel request once a state change starts, t
   expect(started.loadPanel).toHaveBeenCalledWith('admin/pages/edit/show/3');
   expect(started.handlers.size).toBe(0);
 
-  expect(loadPanelAndReport(makePanelContainer(), 'admin/pages/edit/show/3')).toBe(true);
+  expect(
+    loadPanelAndReport(makePanelContainer(), 'admin/pages/edit/show/3'),
+  ).toBe(true);
 
-  const cancelled = makePanelContainer({ hasStateChangeStarted: false, request });
+  const cancelled = makePanelContainer({
+    hasStateChangeStarted: false,
+    request,
+  });
   expect(loadPanelAndReport(cancelled, 'admin/pages/edit/show/3')).toBe(false);
   expect(cancelled.handlers.size).toBe(0);
 });
@@ -158,7 +199,14 @@ function makeLoginDialogGuard({ frameLimit } = {}) {
     frameLimit,
   });
   const runFrame = () => frames.shift()();
-  return { guard, show, runFrame, setShown: (value) => { isShown = value; } };
+  return {
+    guard,
+    show,
+    runFrame,
+    setShown: (value) => {
+      isShown = value;
+    },
+  };
 }
 
 test('createLoginDialogGuard shows the dialog once for failures before the dialog renders', () => {

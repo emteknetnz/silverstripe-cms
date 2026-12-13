@@ -52,9 +52,9 @@ const AnchorSelectorField = ({
   const ensurePagesLoaded = () => {
     // Only load if dirty and a valid ID
     if (
-      loadingState === anchorSelectorStates.UPDATING
-      || loadingState === anchorSelectorStates.SUCCESS
-      || !pageId
+      loadingState === anchorSelectorStates.UPDATING ||
+      loadingState === anchorSelectorStates.SUCCESS ||
+      !pageId
     ) {
       return Promise.resolve();
     }
@@ -68,7 +68,7 @@ const AnchorSelectorField = ({
     // Query endpoint for anchors for this page
     const fetchURL = data.endpoint.replace(/:id/, pageId);
     return fetch(fetchURL, { credentials: 'same-origin' })
-      .then(response => response.json())
+      .then((response) => response.json())
       .then((fetchedAnchors) => {
         // Fold in field anchors and ensure array has only unique values
         const allAnchors = [...new Set([...fetchedAnchors, ...fieldAnchors])];
@@ -88,9 +88,9 @@ const AnchorSelectorField = ({
    * @return {Array}
    */
   const getDropdownOptions = () => {
-    const options = anchors.map(anchorValue => ({ value: anchorValue }));
+    const options = anchors.map((anchorValue) => ({ value: anchorValue }));
     // Ensure value is available in the list
-    if (value && !anchors.find(anchorValue => anchorValue === value)) {
+    if (value && !anchors.find((anchorValue) => anchorValue === value)) {
       options.unshift({ value });
     }
     return options;
@@ -114,7 +114,10 @@ const AnchorSelectorField = ({
   const className = classnames('anchorselectorfield', extraClass);
   const options = getDropdownOptions();
   const rawValue = value || '';
-  const placeholder = i18n._t('CMS.ANCHOR_SELECT_OR_TYPE', 'Select or enter anchor');
+  const placeholder = i18n._t(
+    'CMS.ANCHOR_SELECT_OR_TYPE',
+    'Select or enter anchor',
+  );
 
   return (
     <EmotionCssCacheProvider>
@@ -142,9 +145,9 @@ AnchorSelectorField.propTypes = {
   value: PropTypes.string,
   pageId: PropTypes.number,
   anchors: PropTypes.array,
-  loadingState: PropTypes.oneOf(Object
-    .keys(anchorSelectorStates)
-    .map((key) => anchorSelectorStates[key])),
+  loadingState: PropTypes.oneOf(
+    Object.keys(anchorSelectorStates).map((key) => anchorSelectorStates[key]),
+  ),
   onLoadingError: PropTypes.func,
   data: PropTypes.shape({
     endpoint: PropTypes.string,
@@ -159,19 +162,19 @@ AnchorSelectorField.propTypes = {
 function mapStateToProps(state, ownProps) {
   // Get pageId From selector field
   const selector = formValueSelector(ownProps.formid, getFormState);
-  const targetFieldName = (ownProps && ownProps.data && ownProps.data.targetFieldName) || 'PageID';
+  const targetFieldName =
+    (ownProps && ownProps.data && ownProps.data.targetFieldName) || 'PageID';
   const pageId = Number(selector(state, targetFieldName) || 0);
   // Load anchors from page
   let anchors = [];
   const page = pageId
-    ? state.cms.anchorSelector.pages.find(next => next.id === pageId)
+    ? state.cms.anchorSelector.pages.find((next) => next.id === pageId)
     : null;
-  if (page
-    && (
-      page.loadingState === anchorSelectorStates.SUCCESS
-      || page.loadingState === anchorSelectorStates.DIRTY
-      || page.loadingState === anchorSelectorStates.FIELD_ONLY
-    )
+  if (
+    page &&
+    (page.loadingState === anchorSelectorStates.SUCCESS ||
+      page.loadingState === anchorSelectorStates.DIRTY ||
+      page.loadingState === anchorSelectorStates.FIELD_ONLY)
   ) {
     // eslint-disable-next-line prefer-destructuring
     anchors = page.anchors;
@@ -199,8 +202,10 @@ function mapDispatchToProps(dispatch) {
   };
 }
 
-const ConnectedAnchorSelectorField
-  = connect(mapStateToProps, mapDispatchToProps)(AnchorSelectorField);
+const ConnectedAnchorSelectorField = connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(AnchorSelectorField);
 
 export { AnchorSelectorField as Component, ConnectedAnchorSelectorField };
 

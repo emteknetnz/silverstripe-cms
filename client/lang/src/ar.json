@@ -1,10 +1,10 @@
 {
-    "CMS.ALERTCLASSNAME": "سيتم تحديث نوع الصفحة بعد حفظ الصفحة",
-    "CMS.AddSubPage": "أضف صفحة جديدة هنا",
-    "CMS.Duplicate": "تكرار",
-    "CMS.EditPage": "تحرير",
-    "CMS.RollbackToVersion": "هل تريد حقاً الرجوع إلى النسخة #%s من هذه الصفحة؟",
-    "CMS.ShowAsList": "أعرض التوابع في شكل قائمة",
-    "CMS.ThisPageAndSubpages": "هذه الصفحة وصفحات فرعية",
-    "CMS.ThisPageOnly": "هذه الصفحة فقط"
+  "CMS.ALERTCLASSNAME": "سيتم تحديث نوع الصفحة بعد حفظ الصفحة",
+  "CMS.AddSubPage": "أضف صفحة جديدة هنا",
+  "CMS.Duplicate": "تكرار",
+  "CMS.EditPage": "تحرير",
+  "CMS.RollbackToVersion": "هل تريد حقاً الرجوع إلى النسخة #%s من هذه الصفحة؟",
+  "CMS.ShowAsList": "أعرض التوابع في شكل قائمة",
+  "CMS.ThisPageAndSubpages": "هذه الصفحة وصفحات فرعية",
+  "CMS.ThisPageOnly": "هذه الصفحة فقط"
 }

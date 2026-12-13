@@ -36,12 +36,13 @@
     "extra": {
         "expose": [
             "client/dist",
+            "client/static",
             "client/lang"
         ]
     },
     "scripts": {
-        "lint": "phpcs -s code/ tests/php/ tests/behat/src/",
-        "lint-clean": "phpcbf code/ tests/php/ tests/behat/src/"
+        "lint": "phpcs -s code/ tests/php/",
+        "lint-clean": "phpcbf code/ tests/php/"
     },
     "autoload": {
         "psr-4": {
@@ -49,8 +50,7 @@
                 "code/",
                 "_legacy/"
             ],
-            "SilverStripe\\CMS\\Tests\\": "code/php/",
-            "SilverStripe\\CMS\\Tests\\Behaviour\\": "tests/behat/src/"
+            "SilverStripe\\CMS\\Tests\\": "code/php/"
         }
     },
     "prefer-stable": true,
