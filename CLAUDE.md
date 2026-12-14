@@ -8,7 +8,7 @@ This module is the page and site tree admin. Its old JavaScript is replaced by t
 
 ## Old code that remains
 
-keep 0, port 0, rewrite 5, delete 12 (17 files in all). The folders are `client/src/boot`, `components`, `legacy` and `state`. Nothing here is converted in E0f. Epics: delete E2 12; rewrite E5 5.
+keep 0, port 0, rewrite 5, delete 12 (17 files in all). The folders are `client/src/boot`, `components`, `legacy` and `state`. Nothing here was converted in E0f. Epics: delete E2 12; rewrite E5 5.
 
 ## Skills
 
