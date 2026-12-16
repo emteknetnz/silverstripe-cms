@@ -13,8 +13,9 @@ class AnchorLinkFormFactory extends InternalLinkFormFactory
         $pageIDField->setValue((int)$context['ItemID']);
 
         // Get anchor selector field
+        // The link text, when the context asks for it, stays beside the page
         $fields->insertAfter(
-            'PageID',
+            $fields->dataFieldByName('Text') ? 'Text' : 'PageID',
             AnchorSelectorField::create('Anchor', _t(__CLASS__.'.ANCHORVALUE', 'Anchor'))
         );
         return $fields;

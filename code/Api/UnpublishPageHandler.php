@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SilverStripe\CMS\Api;
+
+use SilverStripe\Admin\Api\ApiContext;
+use SilverStripe\Admin\Api\ApiException;
+use SilverStripe\Core\Injector\Injectable;
+
+/**
+ * The unpublish action: removes the page from the live stage and keeps the draft.
+ */
+class UnpublishPageHandler
+{
+    use Injectable;
+
+    public function handle(ApiContext $context, array $data): mixed
+    {
+        if (!$context->getRecord()->doUnpublish()) {
+            throw new ApiException(422, 'not_published', _t(__CLASS__ . '.NOT_PUBLISHED', 'The page is not published.'));
+        }
+        return null;
+    }
+}

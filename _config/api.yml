@@ -1,0 +1,74 @@
+---
+Name: cmsapi
+---
+SilverStripe\Admin\Api\ResourceRegistry:
+  served_classes:
+    - class: SilverStripe\CMS\Model\SiteTree
+      module: cms
+      name: pages
+      permission: CMS_ACCESS_CMSMain
+      group: ParentID
+      hierarchy: true
+      sort: Sort
+      list_fields:
+        - Title
+        - MenuTitle
+        - URLSegment
+        - ParentID
+        - Sort
+        - ShowInMenus
+      variants:
+        settings:
+          method: getSettingsFields
+          read_only:
+            - ParentType
+            - ParentID
+SilverStripe\Admin\Api\ActionRegistry:
+  actions:
+    - name: suggest-url-segment
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canView
+      collection: true
+      needs_body: true
+      handler: SilverStripe\CMS\Api\SuggestUrlSegmentHandler
+    - name: publish
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canPublish
+      writes_live: true
+      handler: SilverStripe\CMS\Api\PublishPageHandler
+    - name: unpublish
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canUnpublish
+      writes_live: true
+      handler: SilverStripe\CMS\Api\UnpublishPageHandler
+    - name: archive
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canDelete
+      writes_live: true
+      handler: SilverStripe\CMS\Api\ArchivePageHandler
+    - name: duplicate
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canView
+      handler: SilverStripe\CMS\Api\DuplicatePageHandler
+    - name: move
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canEdit
+      fields: [ParentID]
+      variant: settings
+      handler: SilverStripe\CMS\Api\MovePageHandler
+SilverStripe\Admin\Api\ApiController:
+  sub_resources:
+    - name: anchors
+      list: SilverStripe\CMS\Api\AnchorsHandler
+SilverStripe\CMS\Model\SiteTree:
+  extensions:
+    - SilverStripe\CMS\Api\SiteTreeApiExtension
+---
+Name: cmsmenuapi
+After:
+  - '#cmsapi'
+---
+SilverStripe\Admin\Api\MenuBuilder:
+  section_resources:
+    SilverStripe\CMS\Controllers\CMSMain:
+      - cms/pages
