@@ -15,9 +15,7 @@
   }
 
   function displayShow(elem) {
-    elem.style.display = elem.dataset.__toggle_display
-      ? elem.dataset.__toggle_display
-      : 'block';
+    elem.style.display = elem.dataset.__toggle_display ? elem.dataset.__toggle_display : 'block';
   }
 
   function displayToggle(elem) {

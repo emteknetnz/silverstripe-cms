@@ -114,10 +114,7 @@ const AnchorSelectorField = ({
   const className = classnames('anchorselectorfield', extraClass);
   const options = getDropdownOptions();
   const rawValue = value || '';
-  const placeholder = i18n._t(
-    'CMS.ANCHOR_SELECT_OR_TYPE',
-    'Select or enter anchor',
-  );
+  const placeholder = i18n._t('CMS.ANCHOR_SELECT_OR_TYPE', 'Select or enter anchor');
 
   return (
     <EmotionCssCacheProvider>
@@ -162,14 +159,11 @@ AnchorSelectorField.propTypes = {
 function mapStateToProps(state, ownProps) {
   // Get pageId From selector field
   const selector = formValueSelector(ownProps.formid, getFormState);
-  const targetFieldName =
-    (ownProps && ownProps.data && ownProps.data.targetFieldName) || 'PageID';
+  const targetFieldName = (ownProps && ownProps.data && ownProps.data.targetFieldName) || 'PageID';
   const pageId = Number(selector(state, targetFieldName) || 0);
   // Load anchors from page
   let anchors = [];
-  const page = pageId
-    ? state.cms.anchorSelector.pages.find((next) => next.id === pageId)
-    : null;
+  const page = pageId ? state.cms.anchorSelector.pages.find((next) => next.id === pageId) : null;
   if (
     page &&
     (page.loadingState === anchorSelectorStates.SUCCESS ||

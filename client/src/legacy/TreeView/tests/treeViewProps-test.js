@@ -57,10 +57,7 @@ test('createCallbackProps fetches children and paths as XHR from the endpoint UR
       'admin/pages/tree/children/0',
       { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
     ],
-    [
-      'admin/pages/tree/14',
-      { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    ],
+    ['admin/pages/tree/14', { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }],
   ]);
 });
 
@@ -107,9 +104,7 @@ test('createCallbackProps rejects a failed fetch, and opens the log-in dialog on
   await expect(props.fetchChildren(0)).rejects.toThrow('Forbidden');
   expect(options.showLoginDialog).not.toHaveBeenCalled();
 
-  backend.get.mockRejectedValueOnce(
-    makeHttpError(403, { 'X-Reauthenticate': '1' }),
-  );
+  backend.get.mockRejectedValueOnce(makeHttpError(403, { 'X-Reauthenticate': '1' }));
   await expect(props.fetchChildren(0)).rejects.toThrow('Forbidden');
   expect(options.showLoginDialog).toHaveBeenCalledTimes(1);
 });
@@ -118,18 +113,12 @@ test("onOpen loads the page with the current query string in place of the item's
   const request = {};
   const { props, options } = makeProps({ loadPanel: jest.fn(() => request) });
   expect(props.onOpen(baseItem)).toBe(request);
-  expect(options.loadPanel).toHaveBeenCalledWith(
-    'admin/pages/edit/show/3?locale=en_NZ',
-  );
-  expect(makeProps({ loadPanel: () => false }).props.onOpen(baseItem)).toBe(
-    false,
-  );
+  expect(options.loadPanel).toHaveBeenCalledWith('admin/pages/edit/show/3?locale=en_NZ');
+  expect(makeProps({ loadPanel: () => false }).props.onOpen(baseItem)).toBe(false);
 
   const noQuery = makeProps({ getQueryString: () => '' });
   noQuery.props.onOpen(baseItem);
-  expect(noQuery.options.loadPanel).toHaveBeenCalledWith(
-    'admin/pages/edit/show/3',
-  );
+  expect(noQuery.options.loadPanel).toHaveBeenCalledWith('admin/pages/edit/show/3');
 });
 
 test('onOpen reads the open page when clicked and skips it, returning false', () => {
@@ -145,10 +134,7 @@ test('onOpen reads the open page when clicked and skips it, returning false', ()
 
 // Create a jQuery-like container.
 // The `loadPanel()` of this container starts a state change or not, like the legacy `loadPanel()`.
-function makePanelContainer({
-  hasStateChangeStarted = true,
-  request = null,
-} = {}) {
+function makePanelContainer({ hasStateChangeStarted = true, request = null } = {}) {
   const handlers = new Set();
   return {
     handlers,
@@ -170,9 +156,7 @@ test('loadPanelAndReport returns the panel request once a state change starts, t
   expect(started.loadPanel).toHaveBeenCalledWith('admin/pages/edit/show/3');
   expect(started.handlers.size).toBe(0);
 
-  expect(
-    loadPanelAndReport(makePanelContainer(), 'admin/pages/edit/show/3'),
-  ).toBe(true);
+  expect(loadPanelAndReport(makePanelContainer(), 'admin/pages/edit/show/3')).toBe(true);
 
   const cancelled = makePanelContainer({
     hasStateChangeStarted: false,

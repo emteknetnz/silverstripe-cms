@@ -175,10 +175,7 @@ test('AnchorSelectorField handleChange calls onChange with empty string on null 
       {...makeProps({
         onChange,
         CreatableSelectComponent: ({ onChange: selectOnChange }) => (
-          <button
-            data-testid="test-select-btn"
-            onClick={() => selectOnChange(null)}
-          />
+          <button data-testid="test-select-btn" onClick={() => selectOnChange(null)} />
         ),
       })}
     />,
@@ -348,12 +345,7 @@ test('AnchorSelectorField ensurePagesLoaded merges field anchors with FIELD_ONLY
   await waitFor(() => {
     expect(updated).toHaveBeenCalledWith(
       4,
-      expect.arrayContaining([
-        'fieldanchor1',
-        'fieldanchor2',
-        'anchor3',
-        'anchor4',
-      ]),
+      expect.arrayContaining(['fieldanchor1', 'fieldanchor2', 'anchor3', 'anchor4']),
     );
   });
 });
@@ -418,9 +410,7 @@ test('AnchorSelectorField renders with empty value', async () => {
 
 test('AnchorSelectorField passes correct props to CreatableSelect', async () => {
   const CreatableSelectComponent = jest.fn(({ isSearchable, isClearable }) => (
-    <div data-testid="test-creatable-select">
-      {isSearchable && isClearable ? 'ok' : 'fail'}
-    </div>
+    <div data-testid="test-creatable-select">{isSearchable && isClearable ? 'ok' : 'fail'}</div>
   ));
   render(
     <AnchorSelectorField

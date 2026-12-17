@@ -1,58 +1,58 @@
 {
-    "name": "silverstripe/cms",
-    "type": "silverstripe-vendormodule",
-    "description": "The SilverStripe Content Management System",
-    "homepage": "http://silverstripe.org",
-    "license": "BSD-3-Clause",
-    "keywords": [
-        "silverstripe",
-        "cms"
-    ],
-    "authors": [
-        {
-            "name": "SilverStripe",
-            "homepage": "http://silverstripe.com"
-        },
-        {
-            "name": "The SilverStripe Community",
-            "homepage": "http://silverstripe.org"
-        }
-    ],
-    "require": {
-        "php": "^8.3",
-        "silverstripe/admin": "^4",
-        "silverstripe/framework": "^7",
-        "silverstripe/reports": "^7",
-        "silverstripe/siteconfig": "^7",
-        "silverstripe/versioned": "^4",
-        "silverstripe/versioned-admin": "^4"
+  "name": "silverstripe/cms",
+  "type": "silverstripe-vendormodule",
+  "description": "The SilverStripe Content Management System",
+  "homepage": "http://silverstripe.org",
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "silverstripe",
+    "cms"
+  ],
+  "authors": [
+    {
+      "name": "SilverStripe",
+      "homepage": "http://silverstripe.com"
     },
-    "require-dev": {
-        "phpunit/phpunit": "^11.3",
-        "squizlabs/php_codesniffer": "^3.7",
-        "silverstripe/standards": "^1",
-        "phpstan/extension-installer": "^1.3"
-    },
-    "extra": {
-        "expose": [
-            "client/dist",
-            "client/static",
-            "client/lang"
-        ]
-    },
-    "scripts": {
-        "lint": "phpcs -s code/ tests/php/",
-        "lint-clean": "phpcbf code/ tests/php/"
-    },
-    "autoload": {
-        "psr-4": {
-            "SilverStripe\\CMS\\": [
-                "code/",
-                "_legacy/"
-            ],
-            "SilverStripe\\CMS\\Tests\\": "code/php/"
-        }
-    },
-    "prefer-stable": true,
-    "minimum-stability": "dev"
+    {
+      "name": "The SilverStripe Community",
+      "homepage": "http://silverstripe.org"
+    }
+  ],
+  "require": {
+    "php": "^8.3",
+    "silverstripe/admin": "^4",
+    "silverstripe/framework": "^7",
+    "silverstripe/reports": "^7",
+    "silverstripe/siteconfig": "^7",
+    "silverstripe/versioned": "^4",
+    "silverstripe/versioned-admin": "^4"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.3",
+    "squizlabs/php_codesniffer": "^3.7",
+    "silverstripe/standards": "^1",
+    "phpstan/extension-installer": "^1.3"
+  },
+  "extra": {
+    "expose": [
+      "client/dist",
+      "client/static",
+      "client/lang"
+    ]
+  },
+  "scripts": {
+    "lint": "phpcs -s code/ tests/php/",
+    "lint-clean": "phpcbf code/ tests/php/"
+  },
+  "autoload": {
+    "psr-4": {
+      "SilverStripe\\CMS\\": [
+        "code/",
+        "_legacy/"
+      ],
+      "SilverStripe\\CMS\\Tests\\": "code/php/"
+    }
+  },
+  "prefer-stable": true,
+  "minimum-stability": "dev"
 }

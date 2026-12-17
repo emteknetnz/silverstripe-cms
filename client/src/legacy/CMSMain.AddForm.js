@@ -38,12 +38,9 @@ $.entwine('ss', function ($) {
     onadd: function () {
       var self = this;
       // See SelectionGroup.js for logic which hides / shows ParentID
-      this.find('#Form_AddForm_ParentID_Holder .TreeDropdownField').on(
-        'change',
-        function () {
-          self.updateTypeList();
-        },
-      );
+      this.find('#Form_AddForm_ParentID_Holder .TreeDropdownField').on('change', function () {
+        self.updateTypeList();
+      });
       this.find('.SelectionGroup.parent-mode').on('change', function () {
         self.updateTypeList();
       });
@@ -76,14 +73,11 @@ $.entwine('ss', function ($) {
         metadata = parentTree.data('metadata'),
         id = parentMode === 'child' ? parentTree.getValue() : null,
         newClassName = metadata ? metadata.ClassName : null,
-        hintKey =
-          newClassName && parentMode === 'child' && id ? newClassName : 'Root',
+        hintKey = newClassName && parentMode === 'child' && id ? newClassName : 'Root',
         hint = typeof hints[hintKey] !== 'undefined' ? hints[hintKey] : null,
         self = this,
         defaultChildClass =
-          hint && typeof hint.defaultChild !== 'undefined'
-            ? hint.defaultChild
-            : null,
+          hint && typeof hint.defaultChild !== 'undefined' ? hint.defaultChild : null,
         disallowedChildren = [];
 
       if (id) {
@@ -114,9 +108,7 @@ $.entwine('ss', function ($) {
         return false;
       } else {
         disallowedChildren =
-          hint && typeof hint.disallowedChildren !== 'undefined'
-            ? hint.disallowedChildren
-            : [];
+          hint && typeof hint.disallowedChildren !== 'undefined' ? hint.disallowedChildren : [];
         this.updateSelectionFilter(disallowedChildren, defaultChildClass);
       }
     },
@@ -127,13 +119,11 @@ $.entwine('ss', function ($) {
      * @param {string} defaultChildClass
      */
     updateSelectionFilter: function (disallowedChildren, defaultChildClass) {
-      var currentSelection = this.find(
-        '#Form_AddForm_RecordType div.radio.selected',
-      )[0];
+      var currentSelection = this.find('#Form_AddForm_RecordType div.radio.selected')[0];
       if (!currentSelection) {
-        currentSelection = this.find(
-          '#Form_AddForm_RecordType div.radio input:checked',
-        ).parents('div.radio')[0];
+        currentSelection = this.find('#Form_AddForm_RecordType div.radio input:checked').parents(
+          'div.radio',
+        )[0];
       }
       var keepSelection = false;
 
@@ -164,22 +154,16 @@ $.entwine('ss', function ($) {
         var selectedEl = $(currentSelection);
       } else if (defaultChildClass) {
         var selectedEl = this.find(
-          '#Form_AddForm_RecordType div.radio input[value=' +
-            defaultChildClass +
-            ']',
+          '#Form_AddForm_RecordType div.radio input[value=' + defaultChildClass + ']',
         ).parents('div.radio');
       } else {
-        var selectedEl = this.find(
-          '#Form_AddForm_RecordType div.radio:not(.disabled):first',
-        );
+        var selectedEl = this.find('#Form_AddForm_RecordType div.radio:not(.disabled):first');
       }
       selectedEl.setSelected(true);
       selectedEl.siblings().setSelected(false);
 
       // Disable the "Create" button if none of the record types are available
-      if (
-        this.find('#Form_AddForm_RecordType div.radio:not(.disabled)').length
-      ) {
+      if (this.find('#Form_AddForm_RecordType div.radio:not(.disabled)').length) {
         this.find('button[name=action_doAdd]').removeAttr('disabled');
       } else {
         this.find('button[name=action_doAdd]').attr('disabled', 'disabled');
@@ -207,10 +191,7 @@ $.entwine('ss', function ($) {
     setEnabled: function (bool) {
       $(this).toggleClass('disabled', !bool);
       if (!bool) {
-        $(this)
-          .find('input')
-          .attr('disabled', 'disabled')
-          .removeAttr('checked');
+        $(this).find('input').attr('disabled', 'disabled').removeAttr('checked');
       } else {
         $(this).find('input').removeAttr('disabled');
       }
@@ -246,10 +227,7 @@ $.entwine('ss', function ($) {
         url;
       if (parentId) {
         extraParams = this.data('extraParams') ? this.data('extraParams') : '';
-        url = $.path.addSearchParams(
-          i18n.sprintf(this.data('urlAddpage'), parentId),
-          extraParams,
-        );
+        url = $.path.addSearchParams(i18n.sprintf(this.data('urlAddpage'), parentId), extraParams);
       } else {
         url = this.attr('href');
       }

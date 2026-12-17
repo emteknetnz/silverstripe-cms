@@ -32,8 +32,7 @@ $.entwine('ss', function ($) {
       // Truncate URL if required (ignoring the suffix, retaining the full value)
       if (url.length > this.getMaxPreviewLength()) {
         previewUrl =
-          this.getEllipsis() +
-          url.substr(url.length - this.getMaxPreviewLength(), url.length);
+          this.getEllipsis() + url.substr(url.length - this.getMaxPreviewLength(), url.length);
       }
 
       // Transfer current value to holder

@@ -80,9 +80,7 @@ $.entwine('ss.tree', function ($) {
               action: function (obj) {
                 $('.cms-container')
                   .entwine('.ss')
-                  .loadPanel(
-                    i18n.sprintf(self.data('urlEditpage'), obj.data('id')),
-                  );
+                  .loadPanel(i18n.sprintf(self.data('urlEditpage'), obj.data('id')));
               },
             },
           };
@@ -112,13 +110,10 @@ $.entwine('ss.tree', function ($) {
                 child.IconClass +
                 '" aria-hidden="true"></span>' +
                 child.Title,
-              _class:
-                'class-' + child.ClassName.replace(/[^a-zA-Z0-9\-_:.]+/g, '_'),
+              _class: 'class-' + child.ClassName.replace(/[^a-zA-Z0-9\-_:.]+/g, '_'),
               action: function (obj) {
                 // The %s we need for sprintf gets encoded to %25 in PHP, so we need to revert that first
-                const addPageUrl = self
-                  .data('urlAddpage')
-                  .replaceAll('%25s', '%s');
+                const addPageUrl = self.data('urlAddpage').replaceAll('%25s', '%s');
                 $('.cms-container')
                   .entwine('.ss')
                   .loadPanel(
@@ -154,10 +149,7 @@ $.entwine('ss.tree', function ($) {
                       .entwine('.ss')
                       .loadPanel(
                         $.path.addSearchParams(
-                          i18n.sprintf(
-                            self.data('urlDuplicate'),
-                            obj.data('id'),
-                          ),
+                          i18n.sprintf(self.data('urlDuplicate'), obj.data('id')),
                           self.data('extraParams'),
                         ),
                       );
@@ -170,10 +162,7 @@ $.entwine('ss.tree', function ($) {
                       .entwine('.ss')
                       .loadPanel(
                         $.path.addSearchParams(
-                          i18n.sprintf(
-                            self.data('urlDuplicatewithchildren'),
-                            obj.data('id'),
-                          ),
+                          i18n.sprintf(self.data('urlDuplicatewithchildren'), obj.data('id')),
                           self.data('extraParams'),
                         ),
                       );
@@ -215,10 +204,7 @@ $.entwine('ss.tree', function ($) {
       );
 
       return await reactConfirm({
-        title: i18n._t(
-          'CMS.RemoveHomePageWarningTitle',
-          'Remove your home page?',
-        ),
+        title: i18n._t('CMS.RemoveHomePageWarningTitle', 'Remove your home page?'),
         message,
         confirmText: i18n._t('CMS.RemoveHomePageWarningLabel', 'Remove'),
         confirmColor: 'danger',
@@ -233,10 +219,7 @@ $.entwine('ss.tree', function ($) {
       var self = this,
         panel = self.parents('.cms-tree-view-sidebar');
 
-      if (
-        self.offset().top < 0 ||
-        self.offset().top > panel.height() - self.height()
-      ) {
+      if (self.offset().top < 0 || self.offset().top > panel.height() - self.height()) {
         var scrollToElement = self.parent();
         // scroll to the list item above for some extra padding if possible
         if (scrollToElement.prev().length) {
@@ -250,8 +233,7 @@ $.entwine('ss.tree', function ($) {
   // Clear filters button
   $('.cms-tree-filtered .clear-filter').entwine({
     onclick: function () {
-      window.location =
-        location.protocol + '//' + location.host + location.pathname;
+      window.location = location.protocol + '//' + location.host + location.pathname;
     },
   });
 

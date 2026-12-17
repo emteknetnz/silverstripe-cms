@@ -43,9 +43,7 @@ $.entwine('ss', function ($) {
 
           // Criteria for defining a "new" page
           if (
-            urlSegmentInput
-              .val()
-              .indexOf(urlSegmentInput.data('defaultUrl')) === 0 &&
+            urlSegmentInput.val().indexOf(urlSegmentInput.data('defaultUrl')) === 0 &&
             liveLinkInput.val() == ''
           ) {
             self.updateURLSegment(title);
@@ -95,18 +93,12 @@ $.entwine('ss', function ($) {
      * (String) title
      */
     updateURLSegment: function (title) {
-      var urlSegmentInput = $(
-        'input:text[name=URLSegment]',
-        this.closest('form'),
-      );
+      var urlSegmentInput = $('input:text[name=URLSegment]', this.closest('form'));
       var urlSegmentField = urlSegmentInput.closest('.field.urlsegment');
       var updateURLFromTitle = $('.update', this.parent());
       urlSegmentField.update(title);
       if (updateURLFromTitle.is(':visible')) {
-        updateURLFromTitle
-          .hide()
-          .parent('.form__field-holder')
-          .removeClass('input-group');
+        updateURLFromTitle.hide().parent('.form__field-holder').removeClass('input-group');
       }
     },
 
@@ -212,10 +204,7 @@ $.entwine('ss', function ($) {
     _changeParentId: function (e) {
       var value = this.find(':input[name=ParentID]').val();
       // set a data attribute so we know what to use in _toggleSelection
-      this.find('#Form_EditForm_ParentType_subpage').data(
-        'parentIdValue',
-        value,
-      );
+      this.find('#Form_EditForm_ParentType_subpage').data('parentIdValue', value);
     },
   });
 
@@ -241,9 +230,7 @@ $.entwine('ss', function ($) {
       }
 
       // Check if a version is selected
-      const version = this.parents('form:first')
-        .find(':input[name=Version]')
-        .val();
+      const version = this.parents('form:first').find(':input[name=Version]').val();
 
       // Assign message based on version
       const message = version
@@ -276,9 +263,7 @@ $.entwine('ss', function ($) {
    *
    * Informing the user about the archive action while requiring confirmation
    */
-  $(
-    '.cms-edit-form .btn-toolbar #Form_EditForm_action_archive:not(.homepage-warning)',
-  ).entwine({
+  $('.cms-edit-form .btn-toolbar #Form_EditForm_action_archive:not(.homepage-warning)').entwine({
     /**
      * Function: onclick
      *
@@ -288,10 +273,7 @@ $.entwine('ss', function ($) {
     onclick: function (e) {
       var form = this.parents('form:first'),
         message = '';
-      message = form
-        .find('input[name=ArchiveWarningMessage]')
-        .val()
-        .replace(/\\n/g, '\n');
+      message = form.find('input[name=ArchiveWarningMessage]').val().replace(/\\n/g, '\n');
 
       if (confirm(message)) {
         // Add a loading indicator and continue
@@ -319,10 +301,7 @@ $.entwine('ss', function ($) {
         version = form.find(':input[name=Version]').val(),
         message = '',
         toRoot = this.data('toRoot');
-      message = i18n.sprintf(
-        i18n._t(toRoot ? 'CMS.RestoreToRoot' : 'CMS.Restore'),
-        version,
-      );
+      message = i18n.sprintf(i18n._t(toRoot ? 'CMS.RestoreToRoot' : 'CMS.Restore'), version);
       if (confirm(message)) {
         // Add a loading indicator and continue
         this.parents('form:first').addClass('loading');
@@ -336,9 +315,7 @@ $.entwine('ss', function ($) {
    * Class: .cms-edit-form .btn-toolbar #Form_EditForm_action_unpublish
    * Informing the user about the unpublish action while requiring confirmation
    */
-  $(
-    '.cms-edit-form .btn-toolbar #Form_EditForm_action_unpublish:not(.homepage-warning)',
-  ).entwine({
+  $('.cms-edit-form .btn-toolbar #Form_EditForm_action_unpublish:not(.homepage-warning)').entwine({
     /**
      * Function: onclick
      *
@@ -505,9 +482,7 @@ $.entwine('ss', function ($) {
    * Showing the "Page location" "Parent page" chooser only when the "Sub-page underneath a parent page"
    * radio button is selected
    */
-  $(
-    '.cms-edit-form.CMSPageSettingsController input[name="ParentType"]:checked',
-  ).entwine({
+  $('.cms-edit-form.CMSPageSettingsController input[name="ParentType"]:checked').entwine({
     onmatch: function () {
       this.redraw();
       this._super();
@@ -516,11 +491,8 @@ $.entwine('ss', function ($) {
       this._super();
     },
     redraw: function () {
-      var treeField = $(
-        '.cms-edit-form.CMSPageSettingsController #Form_EditForm_ParentID_Holder',
-      );
-      if ($(this).attr('id') == 'Form_EditForm_ParentType_root')
-        treeField.slideUp();
+      var treeField = $('.cms-edit-form.CMSPageSettingsController #Form_EditForm_ParentID_Holder');
+      if ($(this).attr('id') == 'Form_EditForm_ParentType_root') treeField.slideUp();
       else treeField.slideDown();
     },
     onclick: function () {
@@ -530,13 +502,10 @@ $.entwine('ss', function ($) {
 
   //trigger an initial change event to do the initial hiding of the element, if necessary
   if (
-    $(
-      '.cms-edit-form.CMSPageSettingsController input[name="ParentType"]:checked',
-    ).attr('id') == 'Form_EditForm_ParentType_root'
+    $('.cms-edit-form.CMSPageSettingsController input[name="ParentType"]:checked').attr('id') ==
+    'Form_EditForm_ParentType_root'
   ) {
-    $(
-      '.cms-edit-form.CMSPageSettingsController #Form_EditForm_ParentID_Holder',
-    ).hide(); //quick hide on first run
+    $('.cms-edit-form.CMSPageSettingsController #Form_EditForm_ParentID_Holder').hide(); //quick hide on first run
   }
 
   var confirmed = false;
@@ -562,10 +531,7 @@ $.entwine('ss', function ($) {
 
       if (
         await reactConfirm({
-          title: i18n._t(
-            'CMS.RemoveHomePageWarningTitle',
-            'Remove your home page?',
-          ),
+          title: i18n._t('CMS.RemoveHomePageWarningTitle', 'Remove your home page?'),
           message,
           confirmText: i18n._t('CMS.RemoveHomePageWarningLabel', 'Remove'),
           confirmColor: 'danger',

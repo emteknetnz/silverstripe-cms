@@ -7,10 +7,7 @@ import anchorSelectorStates from './AnchorSelectorStates';
  */
 const initialState = deepFreeze({ pages: [] });
 
-export default function anchorSelectorReducer(
-  state = initialState,
-  action = null,
-) {
+export default function anchorSelectorReducer(state = initialState, action = null) {
   /**
    * Update details for the page
    *

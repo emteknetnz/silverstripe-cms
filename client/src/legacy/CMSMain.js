@@ -22,9 +22,9 @@ $.entwine('ss', function ($) {
           return;
         }
 
-        this.parent()[
-          $treeViewPanel.hasClass('collapsed') ? 'addClass' : 'removeClass'
-        ]('collapsed');
+        this.parent()[$treeViewPanel.hasClass('collapsed') ? 'addClass' : 'removeClass'](
+          'collapsed',
+        );
       },
     },
   });
@@ -40,8 +40,7 @@ $.entwine('ss', function ($) {
       if (this.data('no-ajax')) {
         return;
       }
-      var viewType =
-        localStorage.getItem('ss.pages-view-type') || VIEW_TYPE_TREE;
+      var viewType = localStorage.getItem('ss.pages-view-type') || VIEW_TYPE_TREE;
       if (this.closest('.cms-content-tools').length > 0) {
         // Always use treeview when in page edit mode
         viewType = VIEW_TYPE_TREE;
@@ -69,15 +68,12 @@ $.entwine('ss', function ($) {
       const viewType = $(this).data('view');
       const $contentView = this.closest('.cms-content-view');
       const url = $contentView.data(`url-${viewType}`);
-      const isContentViewInSidebar =
-        $contentView.closest('.cms-content-tools').length !== 0;
+      const isContentViewInSidebar = $contentView.closest('.cms-content-tools').length !== 0;
 
       localStorage.setItem('ss.pages-view-type', viewType);
       if (isContentViewInSidebar && viewType === VIEW_TYPE_LIST) {
         const baseUrl = $('base').attr('href') || ''; // Edge17 and IE11 need absolute path
-        window.location.assign(
-          joinUrlPaths(baseUrl, $contentView.data('url-listviewroot')),
-        );
+        window.location.assign(joinUrlPaths(baseUrl, $contentView.data('url-listviewroot')));
 
         return;
       }
