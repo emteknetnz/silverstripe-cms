@@ -17,7 +17,7 @@ class MovePageTest extends PageApiTestCase
 {
     private function sendMove(SiteTree|int $page, array $body, bool $writesLive = false): HTTPResponse
     {
-        return $this->sendAction($page, 'move', $body === [] ? new stdClass() : $body, 'record', $writesLive);
+        return $this->sendOperation($page, 'move', $body === [] ? new stdClass() : $body, 'record', $writesLive);
     }
 
     private function createTargetWithChildren(string ...$titles): SiteTree

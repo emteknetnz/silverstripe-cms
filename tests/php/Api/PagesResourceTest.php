@@ -165,7 +165,7 @@ class PagesResourceTest extends ApiTestCase
         $this->assertSame([['name' => 'pages', 'title' => 'Page']], $item['resources'] ?? null);
     }
 
-    public function testApiRootListsThePagesResourceAndItsCollectionAction(): void
+    public function testApiRootListsThePagesResourceAndItsCollectionOperation(): void
     {
         $this->actAs('administrator');
         $response = $this->apiGet('admin/api', 'api-root');
@@ -173,7 +173,7 @@ class PagesResourceTest extends ApiTestCase
         $pages = $this->decode($response)['modules']['cms']['resources']['pages'] ?? null;
         $this->assertIsArray($pages);
         $this->assertTrue($pages['can']['view']);
-        $this->assertContains(['name' => 'suggest-url-segment', 'needsBody' => true], $pages['collectionActions']);
+        $this->assertContains(['name' => 'suggest-url-segment', 'needsBody' => true], $pages['collectionOperations']);
         $this->actAs('no-permissions');
         $response = $this->apiGet('admin/api', 'api-root');
         $this->assertStatus(200, $response);
@@ -465,6 +465,12 @@ class PagesResourceTest extends ApiTestCase
         $this->assertInstanceOf(RedirectorPage::class, $draft);
         $this->assertSame('Set by changeApiClass', $draft->MenuTitle);
         $this->assertSame('Hooked', $draft->Title);
+    }
+
+    public function testChangeApiClassIsOnlyOnModelsThatDefineIt(): void
+    {
+        $this->assertFalse(\Page::create()->hasMethod('changeApiClass'));
+        $this->assertTrue(ClassChangeHookPage::create()->hasMethod('changeApiClass'));
     }
 
     public function testCanAddChildrenIsCanAddChildrenOfThePage(): void

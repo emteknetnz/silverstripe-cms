@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace SilverStripe\CMS\Api;
 
 use SilverStripe\Admin\Api\ApiContext;
+use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\SubResourceListHandler;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Control\HTTPRequest;
-use SilverStripe\Control\RequestHandler;
 use SilverStripe\ORM\DataObject;
 
 /**
@@ -24,7 +24,7 @@ class AnchorsHandler implements SubResourceListHandler
     /**
      * @return array{items: string[]}
      */
-    public function listSubResource(HTTPRequest $request, ApiContext $context, RequestHandler $controller): array
+    public function listSubResource(HTTPRequest $request, ApiContext $context, ApiController $controller): array
     {
         return ['items' => array_values(array_unique($context->getRecord()->getAnchorsOnPage()))];
     }

@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace SilverStripe\CMS\Api;
 
+use SilverStripe\Admin\Api\Operations\OperationDefinition;
 use SilverStripe\Admin\Api\ApiException;
-use SilverStripe\Admin\Api\CollectionActionHandler;
+use SilverStripe\Admin\Api\Operations\CollectionOperationHandler;
 use SilverStripe\CMS\Model\SiteTree;
-use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Security\Member;
 
 /**
- * The suggest-url-segment collection action: the segment that a save of the title below the parent would give.
+ * The suggest-url-segment collection operation: the segment that a save of the title below the parent would give.
  * It stores nothing.
  */
-class SuggestUrlSegmentHandler implements CollectionActionHandler
+class SuggestUrlSegmentHandler implements CollectionOperationHandler
 {
     use Injectable;
 
-    public function handle(array $action, array $data, Member $member): HTTPResponse
+    public function handle(OperationDefinition $definition, array $data, Member $member): array
     {
         $title = $data['Title'] ?? null;
         if (!is_string($title) || $title === '') {
@@ -49,9 +49,7 @@ class SuggestUrlSegmentHandler implements CollectionActionHandler
             $page->URLSegment = preg_replace('/-[0-9]+$/', '', $page->URLSegment) . '-' . $count;
             $count++;
         }
-        return HTTPResponse::create(json_encode(['URLSegment' => $page->URLSegment], JSON_UNESCAPED_SLASHES), 200)
-            ->addHeader('Content-Type', 'application/json')
-            ->addHeader('Cache-Control', 'no-store');
+        return ['URLSegment' => $page->URLSegment];
     }
 
     private function createInvalid(string $field, string $message): ApiException

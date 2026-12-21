@@ -6,29 +6,24 @@ namespace SilverStripe\CMS\Api;
 
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\ApiException;
-use SilverStripe\Admin\Api\JobRunner;
+use SilverStripe\Admin\Api\Operations\RecordOperationHandler;
+use SilverStripe\Admin\Api\Records\RecordRepresenter;
+use SilverStripe\Admin\Api\Records\RecordWriter;
+use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\CMS\Model\SiteTree;
-use SilverStripe\Control\HTTPResponse;
-use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
-use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\DataList;
 use SilverStripe\Security\Member;
 
 /**
- * The duplicate action: copies the page as a draft below the same parent, with its subtree when withChildren is true.
+ * The duplicate operation: copies the page as a draft below the same parent, with its subtree when withChildren is true.
  */
-class DuplicatePageHandler
+class DuplicatePageHandler implements RecordOperationHandler
 {
     use Injectable;
-    use Configurable;
 
-    /**
-     * The most pages that a copy makes in the request when a job queue is bound
-     */
-    private static int $sync_limit = 50;
-
-    public function handle(ApiContext $context, array $data): DataObject|HTTPResponse
+    public function handle(ApiContext $context, array $data): array
     {
         foreach (array_keys($data) as $key) {
             if ($key !== 'withChildren') {
@@ -46,15 +41,44 @@ class DuplicatePageHandler
         if (!$page->canCreate($member, ['Parent' => $parent]) || ($parent && !$parent->canAddChildren($member))) {
             throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN', 'You cannot add a page here.'));
         }
-        $count = 1 + ($withChildren ? $this->countViewableDescendants($page, $member) : 0);
-        if ($count <= $this->config()->get('sync_limit')) {
-            return DuplicateWork::create()->copy($page, $withChildren);
+        if ($withChildren) {
+            $this->checkDescendantsViewable($page, $member);
         }
-        $result = JobRunner::create()->queueOrRun(DuplicateWork::class, ['id' => $page->ID, 'withChildren' => $withChildren], $member);
-        if ($result instanceof HTTPResponse) {
-            return $result;
+        $copy = $this->copy($page, $withChildren);
+        $entry = ResourceRegistry::singleton()->findForClass($copy::class) ?? $context->getEntry();
+        return RecordRepresenter::singleton()->representWritten(ApiContext::create($member, $entry, $copy, false));
+    }
+
+    /**
+     * Runs in one transaction, so a failure part way copies nothing.
+     */
+    private function copy(SiteTree $page, bool $withChildren): SiteTree
+    {
+        return RecordWriter::create()->inTransaction(function () use ($page, $withChildren) {
+            $copy = $page->duplicate();
+            if ($withChildren) {
+                $this->copyChildren($page, $copy);
+            }
+            return $copy;
+        });
+    }
+
+    /**
+     * Walks in Sort order, because Hierarchy::duplicateWithChildren() takes the database's order.
+     */
+    private function copyChildren(SiteTree $source, SiteTree $destination): void
+    {
+        /** @var DataList<SiteTree> $children */
+        $children = $source->AllChildren();
+        foreach ($children->sort(['Sort' => 'ASC', 'ID' => 'ASC']) as $child) {
+            $childCopy = $child->duplicate();
+            // duplicate() already wrote the copy among the original's siblings, so the parent, segment and position are set again
+            $childCopy->ParentID = $destination->ID;
+            $childCopy->URLSegment = $child->URLSegment;
+            $childCopy->Sort = 0;
+            $childCopy->write();
+            $this->copyChildren($child, $childCopy);
         }
-        return SiteTree::get()->byID(basename($result['target']));
     }
 
     /**
@@ -62,10 +86,10 @@ class DuplicatePageHandler
      *
      * @throws ApiException 403 for a page the member cannot view
      */
-    private function countViewableDescendants(SiteTree $page, Member $member): int
+    private function checkDescendantsViewable(SiteTree $page, Member $member): void
     {
-        $count = 0;
         foreach ($page->AllChildren() as $child) {
+            // Jig sabotage switch, removed before the pull requests (see Sabotage)
             if (!Sabotage::isOn('duplicate-copies-hidden') && !$child->canView($member)) {
                 throw new ApiException(
                     403,
@@ -73,8 +97,7 @@ class DuplicatePageHandler
                     _t(__CLASS__ . '.HIDDEN_CHILD', 'A page below this one cannot be viewed, so the subtree cannot be copied.')
                 );
             }
-            $count += 1 + $this->countViewableDescendants($child, $member);
+            $this->checkDescendantsViewable($child, $member);
         }
-        return $count;
     }
 }

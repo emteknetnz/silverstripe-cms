@@ -6,6 +6,8 @@ namespace SilverStripe\CMS\Api;
 
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\ApiException;
+use SilverStripe\Admin\Api\Operations\RecordOperationHandler;
+use SilverStripe\Admin\Api\Records\RecordRepresenter;
 use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Core\Injector\Injectable;
@@ -15,16 +17,16 @@ use SilverStripe\Security\Member;
 use SilverStripe\SiteConfig\SiteConfig;
 
 /**
- * The move action: gives the page a new parent and position, writing the draft only. Sort renumbers the new
+ * The move operation: gives the page a new parent and position, writing the draft only. Sort renumbers the new
  * siblings, and After shifts them in one set-based update.
  */
-class MovePageHandler
+class MovePageHandler implements RecordOperationHandler
 {
     use Injectable;
 
     private const KEYS = ['ParentID', 'Sort', 'After'];
 
-    public function handle(ApiContext $context, array $data): mixed
+    public function handle(ApiContext $context, array $data): array
     {
         foreach (array_keys($data) as $key) {
             if (!in_array($key, MovePageHandler::KEYS, true)) {
@@ -52,7 +54,7 @@ class MovePageHandler
         /** @var SiteTree $page */
         $page = $context->getRecord();
         $parent = $parentID ? $this->findParent($parentID, $member) : null;
-        $this->assertValidParent($page, $parent);
+        $this->checkValidParent($page, $parent);
         if ($parent && !$parent->canAddChildren($member)) {
             throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.ADD_CHILDREN', 'You cannot add pages below this parent.'));
         }
@@ -66,7 +68,7 @@ class MovePageHandler
             : $this->renumberSiblings($page, $position);
         // Forced, so that a move inside one parent still adds a draft version and the page shows as modified
         $page->write(false, false, true);
-        return null;
+        return RecordRepresenter::singleton()->representWritten($context);
     }
 
     /**
@@ -124,7 +126,7 @@ class MovePageHandler
         return $parent;
     }
 
-    private function assertValidParent(SiteTree $page, ?SiteTree $parent): void
+    private function checkValidParent(SiteTree $page, ?SiteTree $parent): void
     {
         if (!$parent) {
             if (!$page->config()->get('can_be_root')) {
@@ -132,6 +134,7 @@ class MovePageHandler
             }
             return;
         }
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
         if (!Sabotage::isOn('move-skips-parent-check')) {
             for ($ancestor = $parent; $ancestor; $ancestor = $ancestor->ParentID ? SiteTree::get()->byID($ancestor->ParentID) : null) {
                 if ((string) $ancestor->ID === (string) $page->ID) {

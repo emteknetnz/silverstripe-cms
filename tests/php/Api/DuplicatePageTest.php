@@ -3,51 +3,29 @@
 namespace SilverStripe\CMS\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\JobQueue;
-use SilverStripe\Admin\Api\JobWork;
 use SilverStripe\Admin\Tests\Contract\PageApiTestCase;
 use SilverStripe\CMS\Api\DuplicatePageHandler;
 use SilverStripe\CMS\Model\SiteTree;
-use SilverStripe\CMS\Tests\Api\DuplicatePageTest\RecordingJobQueue;
 use SilverStripe\Core\Config\Config;
-use SilverStripe\Core\Injector\Injector;
-use SilverStripe\Security\Security;
 use SilverStripe\Versioned\Versioned;
 use stdClass;
 
 class DuplicatePageTest extends PageApiTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-        RecordingJobQueue::$calls = [];
-    }
-
-    protected function tearDown(): void
-    {
-        RecordingJobQueue::$calls = [];
-        parent::tearDown();
-    }
-
-    private function bindRecordingQueue(int $syncLimit): void
-    {
-        Config::modify()->set(DuplicatePageHandler::class, 'sync_limit', $syncLimit);
-        Injector::inst()->registerService(new RecordingJobQueue(), JobQueue::class);
-    }
-
-    public function testDuplicateCopiesThePageBelowTheSameParentAsADraftAndAnswers201WithLocation(): void
+    public function testDuplicateCopiesThePageBelowTheSameParentAsADraftAndAnswersTheCopy(): void
     {
         $parent = $this->createPage('Parent');
         $original = $this->createPublishedPage('Original', $parent->ID, ['URLSegment' => 'original']);
         $kid = $this->createPublishedPage('Kid', $original->ID);
         $this->actAs('administrator');
         $before = $this->snapshotOf([$original, $kid]);
-        $response = $this->sendAction($original, 'duplicate');
-        $this->assertStatus(201, $response);
+        $response = $this->sendOperation($original, 'duplicate');
+        $this->assertStatus(200, $response);
         $body = $this->decode($response);
         $this->assertIsInt($body['ID']);
         $this->assertNotSame($original->ID, $body['ID']);
-        $this->assertStringEndsWith('admin/api/cms/pages/' . $body['ID'], $response->getHeader('Location'));
+        $this->assertNull($response->getHeader('Location'));
+        $this->assertSame($body['meta']['etag'], $response->getHeader('ETag'));
         $copy = $this->storedDraft($body['ID']);
         $this->assertEquals($parent->ID, $copy->ParentID);
         $this->assertSame('Original', $copy->Title);
@@ -72,8 +50,8 @@ class DuplicatePageTest extends PageApiTestCase
         $originals = [$top, $first, $second, $deep];
         $before = $this->snapshotOf($originals);
         $this->actAs('administrator');
-        $response = $this->sendAction($top, 'duplicate', ['withChildren' => true]);
-        $this->assertStatus(201, $response);
+        $response = $this->sendOperation($top, 'duplicate', ['withChildren' => true]);
+        $this->assertStatus(200, $response);
         $copyID = $this->decode($response)['ID'];
         $this->assertSame(['First', 'Second'], $this->childTitles($copyID));
         $copiedFirst = $this->draftPages()->filter(['ParentID' => $copyID, 'Title' => 'First'])->first();
@@ -115,7 +93,7 @@ class DuplicatePageTest extends PageApiTestCase
         $this->createPage('Kid', $page->ID);
         $this->actAs('administrator');
         $before = $this->draftCount();
-        $response = $this->sendAction($page, 'duplicate', $body);
+        $response = $this->sendOperation($page, 'duplicate', $body);
         $this->assertSingleError(422, $code, $response, $field);
         $this->assertSame($before, $this->draftCount());
     }
@@ -136,7 +114,7 @@ class DuplicatePageTest extends PageApiTestCase
         $page = $atRoot ? $root : $this->createPage('Below', $root->ID);
         $this->actAs('editor');
         $before = $this->draftCount();
-        $response = $this->sendAction($page, 'duplicate');
+        $response = $this->sendOperation($page, 'duplicate');
         $this->assertSingleError(403, 'forbidden', $response);
         $this->assertSame($before, $this->draftCount());
     }
@@ -148,7 +126,7 @@ class DuplicatePageTest extends PageApiTestCase
         $this->createHiddenPage('Hidden', $top->ID);
         $this->actAs('editor');
         $before = $this->draftCount();
-        $response = $this->sendAction($top, 'duplicate', ['withChildren' => true]);
+        $response = $this->sendOperation($top, 'duplicate', ['withChildren' => true]);
         $this->assertSingleError(403, 'forbidden', $response);
         $this->assertSame($before, $this->draftCount());
         $this->assertSame(1, $this->draftPages()->filter('Title', 'Top')->count());
@@ -161,83 +139,45 @@ class DuplicatePageTest extends PageApiTestCase
         $this->createHiddenPage('Deep', $middle->ID);
         $this->actAs('editor');
         $before = $this->draftCount();
-        $response = $this->sendAction($top, 'duplicate', ['withChildren' => true]);
+        $response = $this->sendOperation($top, 'duplicate', ['withChildren' => true]);
         $this->assertSingleError(403, 'forbidden', $response);
         $this->assertSame($before, $this->draftCount());
-        $response = $this->sendAction($top, 'duplicate', new stdClass());
-        $this->assertStatus(201, $response);
+        $response = $this->sendOperation($top, 'duplicate', new stdClass());
+        $this->assertStatus(200, $response);
         $this->assertSame($before + 1, $this->draftCount());
     }
 
-    public function testTheSyncLimitOfDuplicatePageHandlerIs50(): void
+    public function testDuplicatePageHandlerHasNoSyncLimitConfig(): void
     {
-        $this->assertSame(50, Config::inst()->get(DuplicatePageHandler::class, 'sync_limit'));
+        $this->assertNull(Config::inst()->get(DuplicatePageHandler::class, 'sync_limit'));
     }
 
-    public function testACopyAboveTheSyncLimitWithABoundJobQueueAnswersTheQueuesResponseAndCopiesNothing(): void
+    public function testAPageWithTwoLevelsOfChildrenIsCopiedWholeInOneRequest(): void
     {
-        $this->bindRecordingQueue(2);
         $top = $this->createPage('Top');
-        $this->createPage('One', $top->ID);
-        $this->createPage('Two', $top->ID);
-        $this->actAs('editor');
-        $editor = Security::getCurrentUser();
+        $left = $this->createPage('Left', $top->ID);
+        $right = $this->createPage('Right', $top->ID);
+        $leftKid = $this->createPage('Left Kid', $left->ID);
+        $rightKid = $this->createPage('Right Kid', $right->ID);
+        $originalIDs = array_map(fn (SiteTree $page) => (int) $page->ID, [$top, $left, $right, $leftKid, $rightKid]);
         $before = $this->draftCount();
-        $response = $this->sendAction($top, 'duplicate', ['withChildren' => true], 'job');
-        $this->assertStatus(202, $response);
-        $this->assertSame('/admin/api/admin/jobs/7', $response->getHeader('Location'));
-        $this->assertSame($before, $this->draftCount());
-        $this->assertCount(1, RecordingJobQueue::$calls);
-        [$workClass, $data, $memberID] = RecordingJobQueue::$calls[0];
-        $this->assertEquals($editor->ID, $memberID);
-        $this->assertTrue(is_a($workClass, JobWork::class, true));
-        $result = Injector::inst()->get($workClass)->run($data, $editor);
-        $this->assertMatchesRegularExpression('#^/admin/api/cms/pages/\d+$#', $result['target']);
-        $newID = (int) substr($result['target'], strlen('/admin/api/cms/pages/'));
-        $copy = $this->storedDraft($newID);
-        $this->assertNotEquals($top->ID, $copy->ID);
-        $this->assertSame('Top', $copy->Title);
-        $this->assertEquals(0, $copy->ParentID);
-        $this->assertCount(2, $this->childTitles($newID));
-        $this->assertSame($before + 3, $this->draftCount());
-    }
-
-    public function testACopyOfExactlyTheSyncLimitRunsInTheRequestEvenWithABoundQueue(): void
-    {
-        $this->bindRecordingQueue(2);
-        $top = $this->createPage('Top');
-        $this->createPage('One', $top->ID);
         $this->actAs('editor');
-        $before = $this->draftCount();
-        $response = $this->sendAction($top, 'duplicate', ['withChildren' => true]);
-        $this->assertStatus(201, $response);
-        $this->assertSame($before + 2, $this->draftCount());
-        $this->assertSame([], RecordingJobQueue::$calls);
-    }
-
-    public function testWithNoJobQueueBoundACopyAboveTheSyncLimitRunsInTheRequest(): void
-    {
-        Config::modify()->set(DuplicatePageHandler::class, 'sync_limit', 2);
-        $top = $this->createPage('Top');
-        $this->createPage('One', $top->ID);
-        $this->createPage('Two', $top->ID);
-        $this->actAs('editor');
-        $before = $this->draftCount();
-        $response = $this->sendAction($top, 'duplicate', ['withChildren' => true]);
-        $this->assertStatus(201, $response);
-        $this->assertSame($before + 3, $this->draftCount());
-    }
-
-    public function testTheChecksRunBeforeAPageIsQueued(): void
-    {
-        $this->bindRecordingQueue(1);
-        $top = $this->createPage('Top');
-        $this->createHiddenPage('Hidden', $top->ID);
-        $this->actAs('editor');
-        $before = $this->draftCount();
-        $response = $this->sendAction($top, 'duplicate', ['withChildren' => true]);
-        $this->assertSingleError(403, 'forbidden', $response);
-        $this->assertSame([], RecordingJobQueue::$calls);
-        $this->assertSame($before, $this->draftCount());
+        $response = $this->sendOperation($top, 'duplicate', ['withChildren' => true]);
+        $this->assertStatus(200, $response);
+        $copyID = $this->decode($response)['ID'];
+        $this->assertIsInt($copyID);
+        $this->assertNotEquals($top->ID, $copyID);
+        $this->assertSame($before + 5, $this->draftCount());
+        $this->assertSame(['Left', 'Right'], $this->childTitles($copyID));
+        $copiedLeft = $this->draftPages()->filter(['ParentID' => $copyID, 'Title' => 'Left'])->first();
+        $copiedRight = $this->draftPages()->filter(['ParentID' => $copyID, 'Title' => 'Right'])->first();
+        $this->assertSame(['Left Kid'], $this->childTitles($copiedLeft->ID));
+        $this->assertSame(['Right Kid'], $this->childTitles($copiedRight->ID));
+        $copiedIDs = [$copyID, (int) $copiedLeft->ID, (int) $copiedRight->ID];
+        foreach ([$copiedLeft, $copiedRight] as $parent) {
+            $copiedIDs[] = (int) $this->draftPages()->filter('ParentID', $parent->ID)->first()->ID;
+        }
+        $this->assertSame([], array_intersect($copiedIDs, $originalIDs));
+        $this->assertNull($this->storedLive($copyID));
     }
 }

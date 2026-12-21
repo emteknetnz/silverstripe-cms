@@ -23,8 +23,8 @@ SilverStripe\Admin\Api\ResourceRegistry:
           read_only:
             - ParentType
             - ParentID
-SilverStripe\Admin\Api\ActionRegistry:
-  actions:
+SilverStripe\Admin\Api\Operations\OperationRegistry:
+  operations:
     - name: suggest-url-segment
       classes: [SilverStripe\CMS\Model\SiteTree]
       can: canView
