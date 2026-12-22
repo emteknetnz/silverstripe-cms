@@ -8,6 +8,21 @@ use SilverStripe\CMS\Model\SiteTree;
 
 class BrokenLinksReportTest extends SapphireTest
 {
+    protected $usesDatabase = true;
+
+    public function testPageNameLinksToEditUrl(): void
+    {
+        $page = new SiteTree();
+        $page->Title = 'Broken page';
+        $page->write();
+        $content = (new BrokenLinksReport())->getReportField()->getColumnContent($page, 'Title');
+        $this->assertStringContainsString(
+            '<a href="http://localhost/admin/pages/edit/' . $page->ID . '" title="Edit page">Broken page</a>',
+            $content
+        );
+        $this->assertStringNotContainsString('/edit/show/', $content);
+    }
+
     public function testXssEscaped()
     {
         // This is an edge case test as Link and AbsoluteLink need to be overridden in a subclass
@@ -19,7 +34,6 @@ class BrokenLinksReportTest extends SapphireTest
             {
                 return "<script>alert('xss-link');</script>";
             }
-
             public function AbsoluteLink($action = null)
             {
                 return "<script>alert('xss-abs-link');</script>";

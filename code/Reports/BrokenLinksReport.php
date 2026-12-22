@@ -2,7 +2,6 @@
 
 namespace SilverStripe\CMS\Reports;
 
-use SilverStripe\CMS\Controllers\CMSPageEditController;
 use SilverStripe\CMS\Model\RedirectorPage;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\CMS\Model\VirtualPage;
@@ -120,14 +119,13 @@ class BrokenLinksReport extends Report
             $dateTitle = _t(__CLASS__ . '.ColumnDateLastPublished', 'Date last published');
         }
 
-        $linkBase = CMSPageEditController::singleton()->Link('show');
         $fields = [
             'Title' => [
                 'title' => _t(__CLASS__ . '.PageName', 'Page name'),
-                'formatting' => function ($value, $item) use ($linkBase) {
+                'formatting' => function ($value, $item) {
                     return sprintf(
                         '<a href="%s" title="%s">%s</a>',
-                        Controller::join_links($linkBase, $item->ID),
+                        $item->getCMSEditLink(),
                         _t(__CLASS__ . '.HoverTitleEditPage', 'Edit page'),
                         $value
                     );

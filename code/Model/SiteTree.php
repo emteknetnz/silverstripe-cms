@@ -3,7 +3,6 @@
 namespace SilverStripe\CMS\Model;
 
 use Page;
-use Psr\SimpleCache\CacheInterface;
 use SilverStripe\Admin\CMSEditLinkExtension;
 use SilverStripe\Admin\LeftAndMain;
 use SilverStripe\Assets\Shortcodes\FileLinkTracking;
@@ -21,7 +20,6 @@ use SilverStripe\Control\Director;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Convert;
-use SilverStripe\Core\Flushable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Manifest\VersionProvider;
 use SilverStripe\Core\Resettable;
@@ -112,7 +110,7 @@ use SilverStripe\View\SSViewer;
  * @mixin InheritedPermissionsExtension
  * @method HasManyList<SiteTreeLink> BackLinks()
  */
-class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvider, CMSPreviewable, Resettable, Flushable, PermissionCheckable
+class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvider, CMSPreviewable, Resettable, PermissionCheckable
 {
     /**
      * Determines if the Draft Preview panel will appear when in the CMS admin
@@ -277,8 +275,6 @@ class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvi
      * - a module resource reference
      *
      * If cms_icon_class has an uninherited value, cms_icon is ignored for most purposes.
-     *
-     * @see LeftAndMainRecordIconsExtension::generateRecordIconsCss()
      */
     private static ?string $cms_icon = null;
 
@@ -481,7 +477,6 @@ class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvi
 
     /**
      * Update a list of classes to exclude page types that should be hidden through {@link SiteTree::$hide_pagetypes}
-     * {@see CMSMain::getValidSubClasses}
      */
     public function updateAllowedSubClasses(array &$classes): void
     {
@@ -502,17 +497,6 @@ class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvi
                     unset($classes[$idx]);
                 }
             }
-        }
-    }
-
-    /**
-     * Update CSS classes for the icon used in the CMS site tree
-     * {@see CMSMain::getRecordTreeMarkup}
-     */
-    public function updateTreeIconClasses(array &$classes): void
-    {
-        if ($this->isHomePage()) {
-            $classes[] = 'homepage';
         }
     }
 
@@ -1562,7 +1546,7 @@ class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvi
     }
 
     /**
-     * Must match the default title of new pages set in CMSMain::getNewItem()
+     * Must match the default title of new pages
      */
     private function getDefaultUrlSegment(): string
     {
@@ -2650,19 +2634,6 @@ class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvi
     }
 
     /**
-     * Update the CSS classes to apply to this node in the CMS tree.
-     */
-    public function updateCMSTreeClasses(string &$classes): void
-    {
-        if ($this->HasBrokenFile || $this->HasBrokenLink) {
-            $classes .= " BrokenLink";
-        }
-        if (!$this->ShowInMenus) {
-            $classes .= " notinmenu";
-        }
-    }
-
-    /**
      * Stops extendCMSFields() being called on getCMSFields(). This is useful when you need access to fields added by
      * subclasses of SiteTree in a extension. Call before calling parent::getCMSFields(), and re-enable afterwards.
      */
@@ -2774,15 +2745,6 @@ class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvi
         if ($permissions instanceof InheritedPermissions) {
             $permissions->clearCache();
         }
-    }
-
-    /**
-     * Clear the creatableChildren cache on flush
-     */
-    public static function flush()
-    {
-        Injector::inst()->get(CacheInterface::class . '.SiteTree_CreatableChildren')
-            ->clear();
     }
 
     /**
@@ -2932,23 +2894,5 @@ class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvi
         }
 
         return $fields;
-    }
-
-    /**
-     * Updates the list of status updates sent in response to the CMSMain::savetreenode action
-     */
-    protected function updateSaveTreeNodeStatusUpdates(array &$statusUpdates, bool $parentChanged): void
-    {
-        if (!$parentChanged) {
-            return;
-        }
-
-        // Update all dependent pages
-        $virtualPages = $this->VirtualPages();
-        foreach ($virtualPages as $virtualPage) {
-            $statusUpdates['modified'][$virtualPage->ID] = [
-                'TreeTitle' => $this->getRecordTreeMarkup($virtualPage),
-            ];
-        }
     }
 }

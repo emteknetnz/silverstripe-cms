@@ -153,10 +153,7 @@ class StaticResourcesTest extends SapphireTest
         foreach (array_keys(Requirements::backend()->getJavascript()) as $key) {
             $this->assertStringEndsNotWith('client/dist/js/vendor.js', $key);
         }
-        $this->assertContains(
-            'vendor/silverstripe/admin/client/dist/styles/bundle.css',
-            array_keys(Requirements::backend()->getCSS())
-        );
+        $this->assertSame([], preg_grep('#client/dist#', array_keys(Requirements::backend()->getCSS())));
     }
 
     public static function provideBuiltDistKeepsStaticResource(): array

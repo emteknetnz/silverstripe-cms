@@ -403,19 +403,6 @@ class VirtualPage extends Page
     }
 
     /**
-     * Update the CSS classes to apply to this node in the CMS tree.
-     */
-    public function updateCMSTreeClasses(string &$classes): void
-    {
-        parent::updateCMSTreeClasses($classes);
-        $parentClass = sprintf(
-            ' VirtualPage-%s',
-            Convert::raw2htmlid($this->CopyContentFrom()->ClassName)
-        );
-        $classes .= $parentClass;
-    }
-
-    /**
      * Use the target page's class name for fetching templates - as we need to take on its appearance
      */
     public function getViewerTemplates(string $suffix = ''): array

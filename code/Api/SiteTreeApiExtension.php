@@ -161,7 +161,7 @@ class SiteTreeApiExtension extends Extension
     }
 
     /**
-     * A new page is titled as CMSMain::getNewItem() titled it, so SiteTree::onBeforeWrite() makes its URLSegment from
+     * A new page gets a default title, so SiteTree::onBeforeWrite() makes its URLSegment from
      * that title, and makes it again when the page is renamed, instead of an empty segment made unique as "-2"
      */
     protected function populateApiDefaults(): void

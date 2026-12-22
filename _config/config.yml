@@ -1,14 +1,7 @@
 ---
-Name: cmsextensions
----
-SilverStripe\Admin\LeftAndMain:
-  extensions:
-    - SilverStripe\CMS\Controllers\LeftAndMainRecordIconsExtension
-    - SilverStripe\CMS\Controllers\LeftAndMainBatchActionsExtension
----
 Name: cmsmodals
 ---
-SilverStripe\Admin\ModalController:
+SilverStripe\Admin\Api\Forms\RecordlessFormHandler:
   link_modal_form_factories:
     editorInternalLink: SilverStripe\CMS\Forms\InternalLinkFormFactory
     editorAnchorLink: SilverStripe\CMS\Forms\AnchorLinkFormFactory
