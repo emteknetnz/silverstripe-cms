@@ -58,26 +58,37 @@ class SiteTreeApiExtension extends Extension
     private ?WeakMap $preparedDeletable = null;
 
     /**
-     * The records that the member may view, in their order, in a fixed number of queries for the batch. Each answer
-     * equals canView(), because a record that the batch rules do not cover goes through canView().
+     * The IDs of the rows that the member may view, in a fixed number of queries for the batch. Each answer equals
+     * canView(), because a row that the batch rules do not cover goes through canView() on its own record.
      *
-     * @param SiteTree[] $records
-     * @return SiteTree[]
+     * @param array<int, array<string, mixed>> $rows The ID, ClassName, CanViewType and ParentID of each page
+     * @return int[]
      */
-    public function filterApiViewable(array $records, Member $member): array
+    public function filterApiViewable(array $rows, Member $member): array
     {
         $canBatch = $this->canBatch($member);
         $batchable = [];
-        foreach ($records as $index => $record) {
-            if ($canBatch && $this->isBatchable($record)) {
-                $batchable[$index] = $record;
+        $fallbackIDs = [];
+        foreach ($rows as $index => $row) {
+            if ($canBatch && $this->isBatchable((string) $row['ClassName'])) {
+                $batchable[$index] = $row;
+            } else {
+                $fallbackIDs[] = (int) $row['ID'];
             }
         }
         $viewable = $this->findViewableIDs($batchable, $member);
+        $fallbacks = $fallbackIDs ? SiteTree::get()->byIDs($fallbackIDs)->sort(null)->toArray() : [];
+        $fallbackViewable = [];
+        foreach ($fallbacks as $record) {
+            if ($record->canView($member)) {
+                $fallbackViewable[(int) $record->ID] = true;
+            }
+        }
         $result = [];
-        foreach ($records as $index => $record) {
-            if (isset($batchable[$index]) ? isset($viewable[$record->ID]) : $record->canView($member)) {
-                $result[] = $record;
+        foreach ($rows as $index => $row) {
+            $id = (int) $row['ID'];
+            if (isset($batchable[$index]) ? isset($viewable[$id]) : isset($fallbackViewable[$id])) {
+                $result[] = $id;
             }
         }
         return $result;
@@ -240,20 +251,20 @@ class SiteTreeApiExtension extends Extension
     }
 
     /**
-     * @param SiteTree[] $records
-     * @return array<int|string, true>
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, true>
      */
-    private function findViewableIDs(array $records, Member $member): array
+    private function findViewableIDs(array $rows, Member $member): array
     {
-        if (!$records) {
+        if (!$rows) {
             return [];
         }
-        $ids = array_map(fn (SiteTree $record) => $record->ID, array_values($records));
+        $ids = array_map(fn (array $row) => (int) $row['ID'], array_values($rows));
         if (Permission::checkMember($member, ['ADMIN', 'SITETREE_VIEW_ALL'])) {
             return array_fill_keys($ids, true);
         }
         $allowed = $this->getOwner()->getPermissionChecker()->canViewMultiple($ids, $member, false);
-        $orphanIDs = $this->findOrphanIDs($records);
+        $orphanIDs = $this->findOrphanIDs($rows);
         $viewable = [];
         foreach ($ids as $id) {
             if (!empty($allowed[$id]) && !isset($orphanIDs[$id])) {
@@ -264,22 +275,22 @@ class SiteTreeApiExtension extends Extension
     }
 
     /**
-     * The pages whose parent chain is broken, which canView() refuses. Costs one query for each level above the records.
+     * The pages whose parent chain is broken, which canView() refuses. Costs one query for each level above the rows.
      *
-     * @param SiteTree[] $records
-     * @return array<int|string, true>
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, true>
      */
-    private function findOrphanIDs(array $records): array
+    private function findOrphanIDs(array $rows): array
     {
         $parentOf = [];
-        foreach ($records as $record) {
-            $parentOf[$record->ID] = $record->ParentID;
+        foreach ($rows as $row) {
+            $parentOf[(int) $row['ID']] = (int) $row['ParentID'];
         }
         $pending = array_diff(array_unique(array_filter($parentOf)), array_keys($parentOf));
         while ($pending) {
             $found = SiteTree::get()->byIDs($pending)->sort(null)->map('ID', 'ParentID')->toArray();
             foreach ($pending as $id) {
-                $parentOf[$id] = $found[$id] ?? null;
+                $parentOf[$id] = isset($found[$id]) ? (int) $found[$id] : null;
             }
             $pending = array_diff(array_unique(array_filter($found)), array_keys($parentOf));
         }
@@ -287,9 +298,9 @@ class SiteTreeApiExtension extends Extension
             return $id && (($parentOf[$id] ?? null) === null || $isOrphan($parentOf[$id]));
         };
         $orphanIDs = [];
-        foreach ($records as $record) {
-            if ($isOrphan($record->ParentID)) {
-                $orphanIDs[$record->ID] = true;
+        foreach ($rows as $row) {
+            if ($isOrphan((int) $row['ParentID'])) {
+                $orphanIDs[(int) $row['ID']] = true;
             }
         }
         return $orphanIDs;
@@ -312,10 +323,9 @@ class SiteTreeApiExtension extends Extension
     /**
      * A subclass that overrides canView() or the non-live permissions has its own rule.
      */
-    private function isBatchable(SiteTree $record): bool
+    private function isBatchable(string $class): bool
     {
-        $class = $record::class;
-        $this->isBatchableByClass[$class] ??= (new ReflectionMethod($record, 'canView'))->getDeclaringClass()->getName() === SiteTree::class
+        $this->isBatchableByClass[$class] ??= (new ReflectionMethod($class, 'canView'))->getDeclaringClass()->getName() === SiteTree::class
             && Config::inst()->get($class, 'non_live_permissions') === Config::inst()->get(SiteTree::class, 'non_live_permissions');
         return $this->isBatchableByClass[$class];
     }

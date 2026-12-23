@@ -5,8 +5,11 @@ namespace SilverStripe\CMS\Tests\Api;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\CMS\Model\SiteTree;
+use SilverStripe\CMS\Tests\Api\PageAccessTest\OwnRulePage;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPResponse;
+use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Core\Config\Config;
 use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
@@ -17,6 +20,8 @@ use SilverStripe\Versioned\Versioned;
 class PageAccessTest extends ApiTestCase
 {
     protected $usesDatabase = true;
+
+    protected static $extra_dataobjects = [OwnRulePage::class];
 
     protected const ROOT = 'admin/api/cms/pages';
 
@@ -73,9 +78,9 @@ class PageAccessTest extends ApiTestCase
         return json_decode((string) $response->getBody(), true);
     }
 
-    protected function readRecord(string $url): array
+    protected function readRecord(string $url, string $schema = 'record'): array
     {
-        $response = $this->send('GET', $url);
+        $response = $this->send('GET', $url, null, $schema);
         $this->assertStatus(200, $response);
         return $this->decode($response);
     }
@@ -148,6 +153,53 @@ class PageAccessTest extends ApiTestCase
         $this->actAs('viewer');
         $this->assertStatus(200, $this->send('GET', PageAccessTest::ROOT, null, 'paged-list'));
         $this->assertStatus(200, $this->send('GET', $this->pageUrl($page)));
+    }
+
+    public function testPageTheMemberMayNotViewAndThePagesBelowItAreLeftOut(): void
+    {
+        $this->createPage('Open', 0, \Page::class, ['CanViewType' => 'Anyone']);
+        $closed = $this->createPage('Closed', 0, \Page::class, ['CanViewType' => 'OnlyTheseUsers']);
+        $this->createPage('Under closed', (int) $closed->ID, \Page::class, ['CanViewType' => 'Inherit']);
+        $this->actAs('viewer');
+        $root = $this->readRecord(PageAccessTest::ROOT . '?filter[ParentID]=0', 'paged-list');
+        $this->assertSame(['Open'], array_column($root['items'], 'Title'));
+        $this->assertSame(1, $root['total']);
+        $below = $this->readRecord(PageAccessTest::ROOT . '?filter[ParentID]=' . $closed->ID, 'paged-list');
+        $this->assertSame([], $below['items']);
+        $this->assertSame(0, $below['total']);
+        $this->actAs('administrator');
+        $root = $this->readRecord(PageAccessTest::ROOT . '?filter[ParentID]=0', 'paged-list');
+        $titles = array_column($root['items'], 'Title');
+        sort($titles);
+        $this->assertSame(['Closed', 'Open'], $titles);
+        $this->assertSame(2, $root['total']);
+    }
+
+    public function testPageClassThatOverridesCanViewIsDecidedByItsOwnCanView(): void
+    {
+        $entries = Config::inst()->get(ResourceRegistry::class, 'served_classes');
+        foreach ($entries as $index => $entry) {
+            if ($entry['class'] === SiteTree::class) {
+                $entries[$index]['exclude'] = array_values(array_diff($entry['exclude'], [OwnRulePage::class]));
+            }
+        }
+        Config::modify()->set(ResourceRegistry::class, 'served_classes', $entries);
+        $this->createPage('Shown', 0, OwnRulePage::class, ['CanViewType' => 'Anyone']);
+        $this->createPage('Hidden own rule', 0, OwnRulePage::class, ['CanViewType' => 'Anyone']);
+        $this->actAs('viewer');
+        $body = $this->readRecord(PageAccessTest::ROOT . '?filter[ParentID]=0', 'paged-list');
+        $this->assertSame(['Shown'], array_column($body['items'], 'Title'));
+        $this->assertSame(1, $body['total']);
+    }
+
+    public function testOrphanedPageIsLeftOutForMemberWithoutViewAll(): void
+    {
+        $missingID = (int) SiteTree::get()->max('ID') + 1000;
+        $this->createPage('Orphan', $missingID, \Page::class, ['CanViewType' => 'Anyone']);
+        $this->actAs('viewer');
+        $body = $this->readRecord(PageAccessTest::ROOT . '?filter[ParentID]=' . $missingID, 'paged-list');
+        $this->assertSame([], $body['items']);
+        $this->assertSame(0, $body['total']);
     }
 
     public function testMetaAccessNamesTheEffectiveRuleAndWhereItComesFrom(): void

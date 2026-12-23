@@ -6,6 +6,7 @@ namespace SilverStripe\CMS\Api;
 
 use SilverStripe\Admin\Api\Operations\OperationDefinition;
 use SilverStripe\Admin\Api\ApiException;
+use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\Admin\Api\Operations\CollectionOperationHandler;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Core\Injector\Injectable;
@@ -19,7 +20,7 @@ class SuggestUrlSegmentHandler implements CollectionOperationHandler
 {
     use Injectable;
 
-    public function handle(OperationDefinition $definition, array $data, Member $member): array
+    public function handle(ServedClass $entry, OperationDefinition $definition, array $data, Member $member): array
     {
         $title = $data['Title'] ?? null;
         if (!is_string($title) || $title === '') {

@@ -162,7 +162,7 @@ class PagesResourceTest extends ApiTestCase
         $this->actAs('editor');
         $item = $this->menuItem('SilverStripe-CMS-Controllers-CMSMain');
         $this->assertSame('placeholder', $item['type']);
-        $this->assertSame([['name' => 'pages', 'title' => 'Page']], $item['resources'] ?? null);
+        $this->assertSame([['name' => 'pages', 'title' => 'Page', 'module' => 'cms']], $item['resources'] ?? null);
     }
 
     public function testApiRootListsThePagesResourceAndItsCollectionOperation(): void
