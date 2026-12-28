@@ -22,6 +22,9 @@
     "url": "https://github.com/silverstripe/silverstripe-cms/issues"
   },
   "homepage": "https://github.com/silverstripe/silverstripe-cms#readme",
+  "scripts": {
+    "build": "vite build"
+  },
   "dependencies": {
     "@silverstripe/admin": "workspace:*",
     "classnames": "^2.3.2",
@@ -31,6 +34,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-redux": "^9.2.0",
+    "react-router-dom": "^6.7",
     "react-select": "^5.6.0",
     "reactstrap": "^9.2.0",
     "redux": "^5.0.1",
