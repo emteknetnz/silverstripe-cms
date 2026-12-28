@@ -1,0 +1,10 @@
+---
+Name: cms-registry
+---
+SilverStripe\Admin\ComponentRegistry:
+  SilverStripe\CMS\Controllers\CMSMain:
+    component: 'silverstripe/cms:client/dist/esm/sections/PagesSection.js'
+SilverStripe\Admin\UserInterface:
+  modules:
+    silverstripe-cms:
+      css: 'silverstripe/cms:client/dist/esm/cms.css'
