@@ -29,7 +29,6 @@ ms:
     BUTTONCANCELDRAFT: 'Batalkan perubahan ke atas draf'
     BUTTONCANCELDRAFTDESC: 'Hapus draf dan kembalikan ke mukasurat asal yang telah diterbitkan'
     BUTTONUNPUBLISH: 'Tidak diterbitkan'
-    BUTTONUNPUBLISHDESC: 'Hapus mukasurat ini dari laman sebenar'
     Content: Kandungan
     DEFAULTABOUTTITLE: 'Tentang Kami'
     DEFAULTCONTACTTITLE: 'Hubungi Kami'

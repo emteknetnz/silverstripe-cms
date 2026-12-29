@@ -131,20 +131,6 @@ nl:
     ListView: Lijstweergave
     MENUTITLE: "Pagina's"
     TreeView: Boomstructuur
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: "Gewijzigde pagina's"
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: "Alle pagina's, ook de gearchiveerde"
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: "Gepubliceerde pagina's"
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: "Alle pagina's"
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: "Gearchiveerde pagina's"
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: "Conceptpagina's"
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Gepubliceerd, maar verwijderd uit concept'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Voorbeeld van versie bekijken'
     ARCHIVEDSITEFROM: 'Gearchiveerde site van'
@@ -229,7 +215,6 @@ nl:
     BUTTONSAVED: Opgeslagen
     BUTTONSAVEPUBLISH: Publiceren
     BUTTONUNPUBLISH: 'Publicatie intrekken'
-    BUTTONUNPUBLISHDESC: 'Deze pagina verwijderen uit de gepubliceerde site'
     CLASS_DESCRIPTION: 'Algemene pagina'
     Comments: Commentaar
     Content: Inhoud

@@ -8,10 +8,6 @@ class AnchorLinkFormFactory extends InternalLinkFormFactory
     {
         $fields = parent::getFormFields($controller, $name, $context);
 
-        // Ensure current page is selected
-        $pageIDField = $fields->dataFieldByName('PageID');
-        $pageIDField->setValue((int)$context['ItemID']);
-
         // Get anchor selector field
         // The link text, when the context asks for it, stays beside the page
         $fields->insertAfter(
@@ -19,10 +15,5 @@ class AnchorLinkFormFactory extends InternalLinkFormFactory
             AnchorSelectorField::create('Anchor', _t(__CLASS__.'.ANCHORVALUE', 'Anchor'))
         );
         return $fields;
-    }
-
-    public function getRequiredContext()
-    {
-        return array_merge(parent::getRequiredContext(), [ 'ItemID' ]);
     }
 }

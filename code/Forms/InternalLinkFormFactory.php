@@ -31,7 +31,8 @@ class InternalLinkFormFactory extends LinkFormFactory
                 SiteTree::class
             )
                 ->setTitleField('MenuTitle')
-                ->setHasEmptyDefault(true),
+                ->setHasEmptyDefault(true)
+                ->setValue((int) $context['ItemID']),
             TextField::create(
                 'Description',
                 _t(__CLASS__.'.LINKDESCR', 'Link description')
@@ -53,10 +54,16 @@ class InternalLinkFormFactory extends LinkFormFactory
 
     protected function getValidator($controller, $name, $context)
     {
+        $required = ['PageID'];
         if ($context['RequireLinkText']) {
-            return RequiredFieldsValidator::create('Text');
+            $required[] = 'Text';
         }
 
-        return null;
+        return RequiredFieldsValidator::create($required);
+    }
+
+    public function getRequiredContext()
+    {
+        return array_merge(parent::getRequiredContext(), [ 'ItemID' ]);
     }
 }

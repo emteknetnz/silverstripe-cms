@@ -48,7 +48,6 @@ ca:
     BUTTONCANCELDRAFT: "Cancel·la els canvis de l'esborrany"
     BUTTONCANCELDRAFTDESC: 'Suprimeix el vostre esborrany i reverteix a la pàgina actualment publicada'
     BUTTONUNPUBLISH: Despublica
-    BUTTONUNPUBLISHDESC: 'Suprimeix aquesta pàgina del lloc publicat'
     Comments: Comentaris
     Content: Contingut
     DEFAULTABOUTTITLE: 'Sobre nosaltres'

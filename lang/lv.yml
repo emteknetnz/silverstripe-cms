@@ -44,7 +44,6 @@ lv:
     BUTTONCANCELDRAFT: 'Atcelt melnraksta izmaiņas'
     BUTTONCANCELDRAFTDESC: 'Dzēst melnrakstu un atstatīt uz šobrīd publicēto lapu'
     BUTTONUNPUBLISH: Nebpublicēt
-    BUTTONUNPUBLISHDESC: 'Izņemt šo lapu no publicētās vietnes'
     Comments: Komentāri
     Content: Saturs
     DEFAULTABOUTTITLE: 'Par mums'

@@ -100,20 +100,6 @@ es:
     ListView: 'Vista tipo lista'
     MENUTITLE: Páginas
     TreeView: 'Vista tipo árbol'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Páginas modificadas'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Todas las páginas, incluidas las archivadas'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Páginas publicadas'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Todas las paginas'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Páginas archivadas'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: 'Páginas en borrador'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Publicada, pero eliminada de los borradores'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Vista previa de la versión'
     ARCHIVEDSITEFROM: 'Sitio archivado desde'
@@ -188,7 +174,6 @@ es:
     BUTTONSAVED: Guardado
     BUTTONSAVEPUBLISH: Publicar
     BUTTONUNPUBLISH: 'Sin Publicar'
-    BUTTONUNPUBLISHDESC: 'Elimine esta página del sitio publicado'
     CLASS_DESCRIPTION: 'Página de contenido genérico'
     Comments: Comentarios
     Content: Contenido

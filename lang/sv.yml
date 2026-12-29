@@ -104,20 +104,6 @@ sv:
     ListView: Listvy
     MENUTITLE: Sidor
     TreeView: Trädvy
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Ändrade sidor'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Alla sidor inklusive arkiverade sidor'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Publicerade sidor'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Alla sidor'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Arkiverade sidor'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: 'Utkast sidor'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Live men borttagen från utkast'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Utkast version'
     ARCHIVEDSITEFROM: 'Arkiverad sajt från'
@@ -191,7 +177,6 @@ sv:
     BUTTONSAVED: Sparad
     BUTTONSAVEPUBLISH: Publicera
     BUTTONUNPUBLISH: Avpublicera
-    BUTTONUNPUBLISHDESC: 'Ta bort den här sidan från den publicerade sajten'
     CLASS_DESCRIPTION: 'Generisk innehållssida'
     Comments: Kommentarer
     Content: Innehåll

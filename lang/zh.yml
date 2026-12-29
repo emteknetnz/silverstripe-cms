@@ -92,8 +92,6 @@ zh:
     ListView: 列表视图
     MENUTITLE: 页面
     TreeView: 树视图
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 所有页面
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 预览版本
     ARCHIVEDSITEFROM: 存档站点从
@@ -159,7 +157,6 @@ zh:
     BUTTONSAVED: 已保存
     BUTTONSAVEPUBLISH: 发布
     BUTTONUNPUBLISH: 未发布
-    BUTTONUNPUBLISHDESC: 将该页面从已发布的站点中删除
     CLASS_DESCRIPTION: 通用内容页面
     Comments: 评论
     Content: 内容

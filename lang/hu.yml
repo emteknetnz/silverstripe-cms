@@ -71,8 +71,6 @@ hu:
     ListView: 'Lista nézet'
     MENUTITLE: Oldalak
     TreeView: '"Fa" nézet'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Összes oldal'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Előnézeti verzió'
     ARCHIVEDSITEFROM: Archiválva
@@ -131,7 +129,6 @@ hu:
     BUTTONSAVED: Elmentve
     BUTTONSAVEPUBLISH: Publikálni
     BUTTONUNPUBLISH: 'Publikálás visszavonása'
-    BUTTONUNPUBLISHDESC: 'Oldal eltávolítása a publikált oldalról'
     CLASS_DESCRIPTION: 'Egyszerű oldal'
     Comments: Kommentárok
     Content: Tartalom

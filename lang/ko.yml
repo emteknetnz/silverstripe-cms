@@ -73,10 +73,6 @@ ko:
     ListView: 목록보기
     MENUTITLE: 페이지
     TreeView: 트리보기
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: '전체 페이지'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: '살아있으나 초안으로부터는 제거됨'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: '미리보기 버젼'
     ARCHIVEDSITEFROM: '로부터 보관된 사이트'
@@ -133,7 +129,6 @@ ko:
     BUTTONSAVED: 저장됨
     BUTTONSAVEPUBLISH: 공개
     BUTTONUNPUBLISH: 비공개
-    BUTTONUNPUBLISHDESC: '게시된 사이트로부터 이 페이지를 삭제'
     CLASS_DESCRIPTION: '일반 콘텐츠 페이지'
     Comments: 코멘트
     Content: 내용

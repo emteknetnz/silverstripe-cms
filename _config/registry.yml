@@ -7,6 +7,8 @@ SilverStripe\Admin\ComponentRegistry:
   # Not exact, so that the read-only subclass has the same component
   SilverStripe\CMS\Forms\SiteTreeURLSegmentField:
     component: 'silverstripe/cms:client/dist/esm/fields/SiteTreeURLSegmentField.js'
+  SilverStripe\CMS\Forms\AnchorSelectorField:
+    component: 'silverstripe/cms:client/dist/esm/fields/AnchorSelectorField.js'
 SilverStripe\Admin\UserInterface:
   modules:
     silverstripe-cms:

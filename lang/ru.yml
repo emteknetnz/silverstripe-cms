@@ -103,20 +103,6 @@ ru:
     ListView: 'Отобразить списком'
     MENUTITLE: Страницы
     TreeView: 'Отобразить деревом'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Изменённые страницы'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Все страницы, включая архивные'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Опубликованные страницы'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Все страницы'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Архивные страницы'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: Черновики
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Опубликовано, но удалено из черновика'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Версия для просмотра'
     ARCHIVEDSITEFROM: 'Архив сайта от'
@@ -192,7 +178,6 @@ ru:
     BUTTONSAVED: Сохранено
     BUTTONSAVEPUBLISH: Опубликовать
     BUTTONUNPUBLISH: 'Отмена публикации'
-    BUTTONUNPUBLISHDESC: 'Удалить эту страницу с опубликованного сайта'
     CLASS_DESCRIPTION: 'Обычная страница'
     Comments: Комментарии
     Content: 'Наполнение сайта'

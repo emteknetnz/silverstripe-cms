@@ -73,8 +73,6 @@ ro:
     ListView: 'View listă'
     MENUTITLE: Pagini
     TreeView: 'View Arbore'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Toate paginile'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Previzualizare versiune'
     ARCHIVEDSITEFROM: 'Site arhivat din'
@@ -134,7 +132,6 @@ ro:
     BUTTONSAVED: Salvat
     BUTTONSAVEPUBLISH: Publicare
     BUTTONUNPUBLISH: Ascunde
-    BUTTONUNPUBLISHDESC: 'Șterge pagina din site-ul publicat'
     CLASS_DESCRIPTION: 'Pagina cu conținut generic '
     Comments: Comentarii
     Content: Continut

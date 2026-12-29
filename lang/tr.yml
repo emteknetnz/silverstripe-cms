@@ -46,8 +46,6 @@ tr:
   SilverStripe\CMS\Controllers\CMSPagesController:
     FILTER: Filtre
     MENUTITLE: Sayfalar
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Tüm sayfalar'
   SilverStripe\CMS\Controllers\ContentController:
     DRAFT: Taslak
     Email: Eposta
@@ -85,7 +83,6 @@ tr:
     BUTTONSAVED: Kaydedilmiş
     BUTTONSAVEPUBLISH: Yayınla
     BUTTONUNPUBLISH: 'Yayından kaldır'
-    BUTTONUNPUBLISHDESC: 'Bu sayfayı yayından kaldır'
     Comments: Yorumlar
     Content: İçerik
     DEFAULTABOUTTITLE: Hakkımızda

@@ -30,7 +30,6 @@ ne:
     BUTTONCANCELDRAFT: 'द्राफ्ट्रमा भएका परिवर्तनहरु क्यान्सिल गर्नुहोस् '
     BUTTONCANCELDRAFTDESC: 'द्राफ्ट्र हटाउनुहोस् र प्रकाशित पेजमा जानुहोस्'
     BUTTONUNPUBLISH: 'प्रकाशित नगरनुहोस्'
-    BUTTONUNPUBLISHDESC: 'प्रकाशित साईटबाट यो पेजलाई हटाउनुहोस्'
     Content: सामाग्री
     EDITANYONE: 'जोकोहिले जो सि.म्.एस् भित्र छिरेका छन्'
     EDITHEADER: 'कसले यो CMS भित्र मिलाउन सक्छ ?'

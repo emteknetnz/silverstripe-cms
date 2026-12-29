@@ -98,20 +98,6 @@ fr:
     FILTER: Filtrer
     ListView: 'Affichage en liste'
     TreeView: Arborescence
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Page modifiées'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Toutes les pages, même archivées'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Pages publiées'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Toutes les pages'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Pages archivées'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: 'Pages brouillon'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Pages publiées, mais avec brouillon supprimé'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Aperçu de cette version'
     ARCHIVEDSITEFROM: 'Site archivé depuis'
@@ -185,7 +171,6 @@ fr:
     BUTTONSAVED: Sauvegardé
     BUTTONSAVEPUBLISH: Publier
     BUTTONUNPUBLISH: 'Retirer du site publié'
-    BUTTONUNPUBLISHDESC: Dépublier
     CLASS_DESCRIPTION: 'Page au contenu généric'
     Comments: Commentaires
     Content: Contenu

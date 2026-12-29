@@ -107,20 +107,6 @@ eo:
     ListView: 'Lista vido'
     MENUTITLE: Paĝoj
     TreeView: 'Arba vido'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Ŝanĝitaj paĝoj'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Ĉiuj paĝoj, inkluzive enarkivigitajn'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Publikigitaj paĝoj'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Ĉiuj paĝoj'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Enarkivigitaj paĝoj'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: 'Malnetaj paĝoj'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Publikaj sed forigitaj el malneto'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Antaŭvida versio'
     ARCHIVEDSITEFROM: 'Enarkivigita retejo el'
@@ -201,7 +187,6 @@ eo:
     BUTTONSAVED: Konservita
     BUTTONSAVEPUBLISH: Publikigi
     BUTTONUNPUBLISH: Malpublikigi
-    BUTTONUNPUBLISHDESC: 'Forigi ĉi tiun paĝon de la publikigita retejo'
     CLASS_DESCRIPTION: 'Paĝo por ĝenerala enhavo'
     Comments: Komentoj
     Content: Enhavo

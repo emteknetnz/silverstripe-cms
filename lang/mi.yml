@@ -79,8 +79,6 @@ mi:
     ListView: 'Tirohanga Rārangi'
     MENUTITLE: 'Ngā Whārangi'
     TreeView: 'Tirohanga Rākau'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Ngā Whārangi Katoa'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Putanga Arokite'
     ARCHIVEDSITEFROM: 'Pae putumōhio mai i'
@@ -145,7 +143,6 @@ mi:
     BUTTONSAVED: 'Kua Tiakina'
     BUTTONSAVEPUBLISH: Whakaputa
     BUTTONUNPUBLISH: Wetewhakaputa
-    BUTTONUNPUBLISHDESC: 'Tangohia tēnei whārangi i te pae kua whakaputaina'
     CLASS_DESCRIPTION: 'Whārangi ihirangi ahuwhānui'
     Comments: 'Ngā Tākupu'
     Content: 'Ngā Ihirangi'

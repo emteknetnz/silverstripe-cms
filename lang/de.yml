@@ -128,20 +128,6 @@ de:
     ListView: Listenansicht
     MENUTITLE: Seiten
     TreeView: Baumansicht
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Geänderte Seiten'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Alle Seiten, inkl. Archiv'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Veröffentlichte Seiten'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Alle Seiten'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Archivierte Seiten'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: Entwurfsseiten
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Veröffentlicht aber aus Entwurf entfernt'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: Vorschauversion
     ARCHIVEDSITEFROM: 'Site archiviert von'
@@ -221,7 +207,6 @@ de:
     BUTTONSAVED: Gespeichert
     BUTTONSAVEPUBLISH: Veröffentlichen
     BUTTONUNPUBLISH: 'Veröffentlichung zurücknehmen'
-    BUTTONUNPUBLISHDESC: 'Entferne diese Seite aus der veröffentlichten Website'
     CLASS_DESCRIPTION: 'Allgemeine Inhaltsseite'
     Comments: Kommentare
     Content: Inhalt

@@ -131,7 +131,7 @@ export const seedPageFiles = async () => {
     urls.map((url) =>
       loadModule(
         url,
-        /(Api(Tree|Multi)Picker|SiteTreeURLSegmentField)\.js/.test(url)
+        /(Api(Tree|Multi)Picker|SiteTreeURLSegmentField|HtmlEditorField)\.js/.test(url)
           ? emptyImporter
           : fieldImporter,
       ),

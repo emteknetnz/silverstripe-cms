@@ -64,8 +64,6 @@ he_IL:
     ListView: 'תצוגת רשימה'
     MENUTITLE: עמודים
     TreeView: 'תצוגת עץ'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'כל העמודים'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'הצגה מקדימה של הגרסה'
     ARCHIVEDSITEFROM: 'אתר ארכיון מהתאריך'
@@ -116,7 +114,6 @@ he_IL:
     BUTTONCANCELDRAFTDESC: 'למחוק את הטיוטה שלך ולהחזיר לעמוד הנוכחי שפורסם'
     BUTTONSAVEPUBLISH: פרסום
     BUTTONUNPUBLISH: 'ביטול הפרסום'
-    BUTTONUNPUBLISHDESC: 'הסרת עמוד זה מהאתר שפורסם'
     CLASS_DESCRIPTION: 'דף תוכן גנרי'
     Comments: תגובות
     Content: תוכן

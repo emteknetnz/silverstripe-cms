@@ -50,11 +50,6 @@ class SiteTreeURLSegmentField extends TextField
         );
     }
 
-    public function Field($properties = [])
-    {
-        return parent::Field($properties);
-    }
-
     /**
      * @param string $string The secondary text to show
      * @return $this

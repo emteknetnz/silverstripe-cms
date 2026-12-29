@@ -101,20 +101,6 @@ bg:
     ListView: 'Изглед в списък'
     MENUTITLE: Страници
     TreeView: 'Дървовиден изглед'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Променени страници'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Всички страници, вкл. архивираните'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Публикувани страници'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Всички страници'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Архивирани страници'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: Чернови
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Страници, чиито чернови са били изтрити'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Преглед на версията'
     ARCHIVEDSITEFROM: 'Архивиран сайт от'
@@ -188,7 +174,6 @@ bg:
     BUTTONSAVED: Записана
     BUTTONSAVEPUBLISH: Публикувай
     BUTTONUNPUBLISH: 'Премахни от публикация'
-    BUTTONUNPUBLISHDESC: 'Премахни тази страница от публикувания сайт'
     CLASS_DESCRIPTION: 'Обща страница със съдържание'
     Comments: Коментари
     Content: Съдържание

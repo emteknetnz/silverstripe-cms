@@ -39,8 +39,6 @@ zh_TW:
     ListView: 清單瀏覽
     MENUTITLE: 網頁
     TreeView: 樹狀瀏覽
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 所有網頁
   SilverStripe\CMS\Controllers\ContentController:
     Email: 電子郵件
     NOTEWONTBESHOWN: '備註: 此訊息將不會顯示給您的訪客看'
@@ -67,7 +65,6 @@ zh_TW:
     BUTTONCANCELDRAFTDESC: 刪除草稿並回複到正式發布的版本
     BUTTONSAVEPUBLISH: 出版
     BUTTONUNPUBLISH: 取消發布
-    BUTTONUNPUBLISHDESC: 從正式發布站移除
     Comments: 意見
     Content: 內容
     DEFAULTABOUTTITLE: 關於我們

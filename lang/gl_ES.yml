@@ -54,8 +54,6 @@ gl_ES:
     ListView: 'Vista en Listado'
     MENUTITLE: Páxinas
     TreeView: 'Vista en Árbore'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Todas as páxinas'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITEFROM: 'Sitio arquivado dende'
     DRAFTSITE: 'Sitio Borrador'
@@ -94,7 +92,6 @@ gl_ES:
     BUTTONSAVED: Gardado
     BUTTONSAVEPUBLISH: Publicar
     BUTTONUNPUBLISH: 'Sen publicar'
-    BUTTONUNPUBLISHDESC: 'Eliminar esta páxina do sitio publicado'
     CLASS_DESCRIPTION: 'Páxina de contido xenérico'
     Comments: Comentarios
     Content: Contido

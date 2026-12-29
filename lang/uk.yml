@@ -62,8 +62,6 @@ uk:
     ListView: 'У вигляді списку'
     MENUTITLE: Сторінки
     TreeView: 'У вигляді дерева'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Всі сторінки'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITEFROM: 'Заархівований сайт з'
     DRAFT: Чорновий
@@ -111,7 +109,6 @@ uk:
     BUTTONCANCELDRAFTDESC: 'Видалити черентку та повернутися до теперішнього опублікованого варіанту'
     BUTTONSAVEPUBLISH: Опублікувати
     BUTTONUNPUBLISH: 'Відміна публікування'
-    BUTTONUNPUBLISHDESC: 'Видалити цю сторінку з опублікованого'
     Comments: Коментарі
     Content: Контент
     DEFAULTABOUTTITLE: 'Про нас'

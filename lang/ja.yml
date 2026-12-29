@@ -83,14 +83,6 @@ ja:
     ListView: 一覧表示
     MENUTITLE: ページ
     TreeView: ツリー表示
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 公開済みページ
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 全ページ
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: アーカイブされたページ
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: 下書きページ
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: プレビュー版
     ARCHIVEDSITEFROM: からアーカイブされたサイト
@@ -154,7 +146,6 @@ ja:
     BUTTONSAVED: 保存された
     BUTTONSAVEPUBLISH: 公開
     BUTTONUNPUBLISH: 非公開
-    BUTTONUNPUBLISHDESC: 公開サイトから取り除きました
     CLASS_DESCRIPTION: 通常のコンテンツページ
     Comments: コメント
     Content: コンテンツ

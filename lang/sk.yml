@@ -106,20 +106,6 @@ sk:
     ListView: 'Zobraziť zoznam'
     MENUTITLE: Stránky
     TreeView: 'Zobraziť strom'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Zmenené stránky'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Všetky stránky, vrátane archivovaných'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Zverejnené stránky'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Všetky stránky'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Archivované stránky'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: 'Nezverejnené stránky'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Publikované, ale odstránené z konceptu'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Zobrazenie verzie'
     ARCHIVEDSITEFROM: 'Archivovaný web z'
@@ -201,7 +187,6 @@ sk:
     BUTTONSAVED: Uložené
     BUTTONSAVEPUBLISH: Zverejniť
     BUTTONUNPUBLISH: Nezverejniť
-    BUTTONUNPUBLISHDESC: 'Odstrániť túto stránku z publikovaných na webe'
     CLASS_DESCRIPTION: 'Generický obsah stránky'
     Comments: Komentáre
     Content: Obsah

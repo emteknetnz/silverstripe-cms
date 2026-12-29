@@ -78,8 +78,6 @@ sr_RS@latin:
     ListView: 'Prikaz u vidu liste'
     MENUTITLE: Stranice
     TreeView: 'Prikaz u vidu stabla'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Sve stranice'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Verzija za prethodni pregled'
     ARCHIVEDSITEFROM: 'Arhivirani sajt iz'
@@ -143,7 +141,6 @@ sr_RS@latin:
     BUTTONSAVED: Sačuvano.
     BUTTONSAVEPUBLISH: Objavi
     BUTTONUNPUBLISH: 'Poništi objavu'
-    BUTTONUNPUBLISHDESC: 'Ukloni ovu stranicu iz objavljenog sajta'
     CLASS_DESCRIPTION: 'Obična stranica'
     Comments: Komentari
     Content: Sadržaj

@@ -85,12 +85,6 @@ ar:
     ListView: 'عرض كقائمة'
     MENUTITLE: الصفحات
     TreeView: 'عرض كشجرة'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'الصفحات المنشورة'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'كل الصفحات'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'الصفحات المؤرشفة'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'إصدار المعاينة'
     ARCHIVEDSITEFROM: 'موقع تمت أرشفته منذ'
@@ -158,7 +152,6 @@ ar:
     BUTTONSAVED: 'تم الحفظ'
     BUTTONSAVEPUBLISH: نشر
     BUTTONUNPUBLISH: 'غير منشور'
-    BUTTONUNPUBLISHDESC: 'حذف هذه الصفحة من الموقع المنشور'
     CLASS_DESCRIPTION: 'صفحة المحتوى العام'
     Comments: التعليقات
     Content: المحتوى

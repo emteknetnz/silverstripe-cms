@@ -91,20 +91,6 @@ lt:
     ListView: 'Sąrašo rodinys'
     MENUTITLE: Puslapiai
     TreeView: 'Medžio rodinys'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Pakeisti puslapiai'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Visi puslapiai, taip pat ir archyvuoti'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Publikuoti puslapiai'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Visi puslapiai'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Archyvuoti puslapiai'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: 'Juodraštiniai puslapiai'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Publikuotas, bet pašalintas iš juodraščių'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Peržiūrėti versiją'
     ARCHIVEDSITEFROM: 'Archyvuota svetainė iš'
@@ -171,7 +157,6 @@ lt:
     BUTTONSAVED: Išsaugota
     BUTTONSAVEPUBLISH: Publikuoti
     BUTTONUNPUBLISH: Nebepublikuoti
-    BUTTONUNPUBLISHDESC: 'Pašalinti šį puslapį iš publikuojamos svetainės'
     CLASS_DESCRIPTION: 'Standartinio turinio puslapis'
     Comments: Komentarai
     Content: Turinys

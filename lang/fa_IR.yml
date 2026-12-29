@@ -96,20 +96,6 @@ fa_IR:
     ListView: 'نمایش لیستی'
     MENUTITLE: صفحات
     TreeView: 'نمایش درختی'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'صفحات تغییر یافته'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'تمامی صفحات، شامل بایگانی شده'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'صفحات منتشر شده'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'تمامی صفحات'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'صفحات بایگانی شده'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: 'صفحات پیش‌نویس'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'زنده اما حذف‌شده از پیش‌نویس'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'نسخه پیش‌نمایش'
     ARCHIVEDSITEFROM: 'سایت بایگانی شده از'
@@ -173,7 +159,6 @@ fa_IR:
     BUTTONSAVED: 'ذخیره شده'
     BUTTONSAVEPUBLISH: انتشار
     BUTTONUNPUBLISH: 'عدم انتشار'
-    BUTTONUNPUBLISHDESC: 'حذف این صفحه از سایت منتشر شده'
     CLASS_DESCRIPTION: 'صفحه محتوای عمومی'
     Comments: دیدگاه‌ها
     Content: 'درون مایه'

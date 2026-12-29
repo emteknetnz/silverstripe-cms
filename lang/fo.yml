@@ -34,7 +34,6 @@ fo:
     BUTTONCANCELDRAFT: 'Avlýs kladdu broytingarnar'
     BUTTONCANCELDRAFTDESC: 'Strika tína kladdu, og far aftur til tí nuverandi almennu síðuna'
     BUTTONUNPUBLISH: 'Óalmenna kunngerð'
-    BUTTONUNPUBLISHDESC: 'Strika hesa síðuna frá tí almennu heimasíðuni'
     Comments: Viðmerkingar
     Content: Innihald
     DEFAULTABOUTTITLE: 'Um okkum'

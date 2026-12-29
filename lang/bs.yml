@@ -41,7 +41,6 @@ bs:
     BUTTONCANCELDRAFT: 'Poništi promjene privremenog nacrta stranice'
     BUTTONCANCELDRAFTDESC: 'Izbrišite Vaš privremeni nacrt stranice i vratite se na trenutno objavljenu stranicu'
     BUTTONUNPUBLISH: 'Opozovi objavljivanje'
-    BUTTONUNPUBLISHDESC: 'Ukloni ovu stavku sa objavljene stranice'
     Content: Sadržaj
     DEFAULTABOUTTITLE: 'O nama'
     DEFAULTCONTACTTITLE: 'Kontaktirajte nas'

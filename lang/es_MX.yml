@@ -101,20 +101,6 @@ es_MX:
     ListView: 'Ver como lista'
     MENUTITLE: Páginas
     TreeView: 'Ver como árbol'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Páginas modificadas'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Todas las páginas, incluyendo archivadas'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Páginas publicadas'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Todas las páginas'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Páginas archivadas'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: 'Páginas en borrador'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Pública, pero eliminada de borrador'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Versión de vista previa'
     ARCHIVEDSITEFROM: 'Sito archivado de'
@@ -187,7 +173,6 @@ es_MX:
     BUTTONSAVED: Guardado
     BUTTONSAVEPUBLISH: Publicar
     BUTTONUNPUBLISH: 'Ocultar al público'
-    BUTTONUNPUBLISHDESC: 'Quitar ésta página del sitio público'
     CLASS_DESCRIPTION: 'Página de contenido genérico'
     Comments: Comentarios
     Content: Contenido

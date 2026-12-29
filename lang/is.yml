@@ -53,7 +53,6 @@ is:
     BUTTONCANCELDRAFT: 'Hætta við breytingar á drögum'
     BUTTONCANCELDRAFTDESC: 'Eyða drögunum þínum og fara aftur ál núverandi bitar síðu'
     BUTTONUNPUBLISH: 'Taka úr birtingu'
-    BUTTONUNPUBLISHDESC: 'Fjarlægja þessa síðu úr birtum síðum'
     Comments: Athugasemdir
     Content: Efni
     DEFAULTABOUTTITLE: 'Um okkur'

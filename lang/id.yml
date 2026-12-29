@@ -81,8 +81,6 @@ id:
     ListView: 'Tampilan Daftar'
     MENUTITLE: Laman
     TreeView: 'Tampilan Struktur'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Semua laman'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Versi pratinjau'
     ARCHIVEDSITEFROM: 'Arsip dari'
@@ -143,7 +141,6 @@ id:
     BUTTONPUBLISHED: Terbit
     BUTTONSAVED: Tersimpan
     BUTTONUNPUBLISH: Batalterbitkan
-    BUTTONUNPUBLISHDESC: 'Hapus laman ini dari situs terbit'
     CLASS_DESCRIPTION: 'Laman konten biasa'
     Comments: Komen-komen
     Content: Konten

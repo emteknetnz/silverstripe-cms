@@ -69,8 +69,6 @@ et_EE:
     ListView: Loendivaade
     MENUTITLE: Lehed
     TreeView: Puuvaade
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Kõik lehed'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Eelvaate versioon'
     ARCHIVEDSITEFROM: 'Arhiveeritud sait asukohast'
@@ -132,7 +130,6 @@ et_EE:
     BUTTONSAVED: Salvestatud
     BUTTONSAVEPUBLISH: Avalda
     BUTTONUNPUBLISH: 'Võta maha'
-    BUTTONUNPUBLISHDESC: 'Eemalda see lehekülg avalikult saidilt'
     CLASS_DESCRIPTION: 'Üldine sisuleht'
     Comments: Komentaarid
     Content: Sisu

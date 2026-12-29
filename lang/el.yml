@@ -49,8 +49,6 @@ el:
     ListView: 'Προβολή Λίστας'
     MENUTITLE: Σελίδες
     TreeView: 'Προβολή Δέντρου'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Όλες οι σελίδες'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: Προεπισκόπιση
     INSTALL_SUCCESS: 'Η Εγκατάσταση ήταν επιτυχής!'
@@ -82,7 +80,6 @@ el:
     BUTTONPUBLISHED: Δημοσιευμένο
     BUTTONSAVED: Αποθηκεύτηκε
     BUTTONSAVEPUBLISH: Δημοσίευση
-    BUTTONUNPUBLISHDESC: 'Αφαίρεση αυτής της σελίδας απο τις δημοσιευμένες'
     CLASS_DESCRIPTION: 'Σελίδα γενικού περιεχομένου'
     Comments: Σχόλια
     Content: Περιεχόμενο

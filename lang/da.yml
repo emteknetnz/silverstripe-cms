@@ -103,20 +103,6 @@ da:
     ListView: Listevisning
     MENUTITLE: Sider
     TreeView: Trævisning
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Ændrede sider'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Alle sider, inklusive arkiverede'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Udgivne sider'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Alle sider'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Arkiverede sider'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: Kladdesider
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Udgivet men slettet fra kladde'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITEFROM: 'Arkiveret side fra'
     DRAFT: Kladde
@@ -187,7 +173,6 @@ da:
     BUTTONSAVED: Gemt
     BUTTONSAVEPUBLISH: Udgiv
     BUTTONUNPUBLISH: 'Annuller udgivelse'
-    BUTTONUNPUBLISHDESC: 'Fjern denne side fra det udgivne websted'
     CLASS_DESCRIPTION: 'Standard indholdsside'
     Comments: Kommentarer
     Content: Indhold

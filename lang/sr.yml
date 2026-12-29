@@ -79,8 +79,6 @@ sr:
     ListView: 'Приказ у виду листе'
     MENUTITLE: Странице
     TreeView: 'Приказ у виду стабла'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Све странице'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Верзија за претходни преглед'
     ARCHIVEDSITEFROM: 'Архивирани сајт из'
@@ -144,7 +142,6 @@ sr:
     BUTTONSAVED: Сачувано.
     BUTTONSAVEPUBLISH: Објави
     BUTTONUNPUBLISH: 'Поништи објаву'
-    BUTTONUNPUBLISHDESC: 'Уклони ову страницу из објављеног сајта'
     CLASS_DESCRIPTION: 'Обична страница'
     Comments: Коментари
     Content: Садржај

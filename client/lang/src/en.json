@@ -1,6 +1,7 @@
 {
   "CMS.ALERTCLASSNAME": "The page type will be updated after the page is saved",
   "CMS.AddSubPage": "Add new page here",
+  "CMS.ANCHOR_SELECT_OR_TYPE": "Select or enter anchor",
   "CMS.BATCH_ARCHIVED": "Archived {num} page(s).",
   "CMS.BATCH_NONE_APPLY": "This action applies to none of the selected pages.",
   "CMS.BATCH_PUBLISHED": "Published {num} page(s).",

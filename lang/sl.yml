@@ -122,20 +122,6 @@ sl:
     ListView: Seznam
     MENUTITLE: 'Seznam strani'
     TreeView: Drevo
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Spremenjene strani'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'Vse strani, vključno z arhiviranimi'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Objavljene strani'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Vse strani'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Arhivirane strani'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: Osnutki
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Objavljeno, vendar odstranjeno iz osnutka'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: 'Predogled različice'
     ARCHIVEDSITEFROM: 'Arhivirana različica iz'
@@ -218,7 +204,6 @@ sl:
     BUTTONSAVED: Shranjeno
     BUTTONSAVEPUBLISH: Objavi
     BUTTONUNPUBLISH: 'Umakni iz objave'
-    BUTTONUNPUBLISHDESC: 'Umakni to stran iz objave'
     CLASS_DESCRIPTION: 'Splošna stran'
     Comments: Komentarji
     Content: Vsebina

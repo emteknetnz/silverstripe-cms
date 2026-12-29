@@ -73,8 +73,6 @@ pt:
     ListView: 'Vista em lista'
     MENUTITLE: Páginas
     TreeView: 'Vista em árvore'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'Todas as páginas'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITE: Pré-visualização
     ARCHIVEDSITEFROM: 'Arquivar o site de'
@@ -130,7 +128,6 @@ pt:
     BUTTONSAVED: Guardado
     BUTTONSAVEPUBLISH: Publicar
     BUTTONUNPUBLISH: 'Remover do site Publicado'
-    BUTTONUNPUBLISHDESC: 'Remover esta página do site publicado'
     CLASS_DESCRIPTION: 'Página de conteúdo genérico'
     Comments: Comentários
     Content: Conteúdo
