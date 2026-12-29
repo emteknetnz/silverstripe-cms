@@ -1,0 +1,15 @@
+.url-segment-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ss-space-2);
+}
+
+.url-segment-field__link {
+  overflow-wrap: anywhere;
+}
+
+.url-segment-field__input {
+  flex: 1;
+  inline-size: auto;
+}

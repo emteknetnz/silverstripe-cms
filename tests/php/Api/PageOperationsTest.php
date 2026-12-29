@@ -36,6 +36,29 @@ class PageOperationsTest extends PageApiTestCase
         $this->assertSame('New', $this->storedLive($page->ID)->Title);
     }
 
+    public function testRollbackToTheLiveVersionBringsBackThePublishedTitle(): void
+    {
+        $page = $this->createPublishedPage('Published title');
+        $draft = $this->storedDraft($page->ID);
+        $draft->Title = 'Draft title';
+        $draft->write();
+        $this->actAs('administrator');
+        $live = $this->storedLive($page->ID);
+        $before = [$live->Title, (int) $live->Version, $live->LastEdited];
+        $read = $this->decode($this->send('GET', $this->pageUrl($page)));
+        $this->assertSame('modified', $read['meta']['status']);
+        $this->assertSame($before[1], $read['meta']['page']['liveVersion']);
+        $response = $this->sendOperation($page, 'rollback', ['version' => $read['meta']['page']['liveVersion']]);
+        $this->assertStatus(200, $response);
+        $body = $this->decode($response);
+        $this->assertSame('Published title', $body['Title']);
+        $this->assertSame('modified', $body['meta']['status']);
+        $this->assertSame($before[1], $body['meta']['page']['liveVersion']);
+        $this->assertSame('Published title', $this->storedDraft($page->ID)->Title);
+        $live = $this->storedLive($page->ID);
+        $this->assertSame($before, [$live->Title, (int) $live->Version, $live->LastEdited]);
+    }
+
     public static function provideOperationRefusedForAUserWhoCannotEditThePage(): array
     {
         return [

@@ -1,0 +1,27 @@
+.page-screen__breadcrumb,
+.page-screen__forms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ss-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.page-screen__breadcrumb li + li::before {
+  content: '/';
+  margin-inline-end: var(--ss-space-2);
+}
+
+.page-screen__forms [aria-current='page'] {
+  font-weight: 700;
+}
+
+.page-screen__panes--split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ss-space-3);
+}
+
+.page-screen__form {
+  min-width: 0;
+}

@@ -1530,150 +1530,12 @@ class SiteTreeTest extends SapphireTest
         }
     }
 
-    public function testGetCMSActions()
-    {
-        // Create new page on DRAFT
-        $page = new SiteTree();
-        $page->Content = md5(rand(0, PHP_INT_MAX));
-        $page->write();
-        // BEGIN DRAFT
-        $actions = $page->getCMSActions();
-        $this->assertNotNull(
-            $actions->fieldByName('MajorActions.action_save')
-        );
-        $this->assertNotNull(
-            $actions->fieldByName('MajorActions.action_publish')
-        );
-        $this->assertNotNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_archive')
-        );
-        $this->assertNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_unpublish')
-        );
-        $this->assertNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_rollback')
-        );
-        $this->assertNull(
-            $actions->fieldByName('MajorActions.action_restore')
-        );
-        // END DRAFT
-        // BEGIN PUBLISHED
-        $page->publishRecursive();
-        $actions = $page->getCMSActions();
-        $this->assertNull(
-            $actions->fieldByName('MajorActions.action_save')
-        );
-        $this->assertNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_archive')
-        );
-        $this->assertNotNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_rollback')
-        );
-        $this->assertNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_unpublish')
-        );
-        $this->assertNull(
-            $actions->fieldByName('MajorActions.action_restore')
-        );
-        // END PUBLISHED
-        // BEGIN DRAFT AFTER PUBLISHED
-        $page->Content = md5(rand(0, PHP_INT_MAX));
-        $page->write();
-        $actions = $page->getCMSActions();
-        $this->assertNotNull(
-            $actions->fieldByName('MajorActions.action_save')
-        );
-        $this->assertNotNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_unpublish')
-        );
-        $this->assertNotNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_archive')
-        );
-        $this->assertNotNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_rollback')
-        );
-        $this->assertNull(
-            $actions->fieldByName('MajorActions.action_restore')
-        );
-        // END DRAFT AFTER PUBLISHED
-        // BEGIN ARCHIVED
-        $page->doArchive();
-        $actions = $page->getCMSActions();
-        $this->assertNull(
-            $actions->fieldByName('MajorActions.action_save')
-        );
-        $this->assertNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_unpublish')
-        );
-        $this->assertNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_archive')
-        );
-        $this->assertNull(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_rollback')
-        );
-        $this->assertNotNull(
-            $actions->fieldByName('MajorActions.action_restore')
-        );
-        // END ARCHIVED
-    }
-
-    public function testGetCMSActionsWithoutForms()
-    {
-        // Create new page on DRAFT
-        $page = new SiteTree();
-        $page->Content = md5(rand(0, PHP_INT_MAX));
-        $page->write();
-        // BEGIN DRAFT
-        $actions = $page->getCMSActions();
-        $this->assertEmpty(
-            $actions->fieldByName('MajorActions.action_save')->getForm()
-        );
-        $this->assertEmpty(
-            $actions->fieldByName('MajorActions.action_publish')->getForm()
-        );
-        $this->assertEmpty(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_archive')->getForm()
-        );
-        // END DRAFT
-        // BEGIN PUBLISHED
-        $page->publishRecursive();
-        $actions = $page->getCMSActions();
-        $this->assertEmpty(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_rollback')->getForm()
-        );
-        // END PUBLISHED
-        // BEGIN DRAFT AFTER PUBLISHED
-        $page->Content = md5(rand(0, PHP_INT_MAX));
-        $page->write();
-        $actions = $page->getCMSActions();
-        $this->assertEmpty(
-            $actions->fieldByName('MajorActions.action_save')->getForm()
-        );
-        $this->assertEmpty(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_unpublish')->getForm()
-        );
-        $this->assertEmpty(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_archive')->getForm()
-        );
-        $this->assertEmpty(
-            $actions->fieldByName('ActionMenus.MoreOptions.action_rollback')->getForm()
-        );
-        // END DRAFT AFTER PUBLISHED
-        // BEGIN ARCHIVED
-        $page->doArchive();
-        $actions = $page->getCMSActions();
-        $this->assertEmpty(
-            $actions->fieldByName('MajorActions.action_restore')->getForm()
-        );
-        // END ARCHIVED
-    }
-
     public function testGetCMSEditLinkForManagedDataObject()
     {
         $page = $this->objFromFixture(PageWithChild::class, 'root');
         $child = $this->objFromFixture(BelongsToPage::class, 'one');
         $this->assertSame(
-            "http://localhost/admin/pages/edit/$page->ID/field/ChildObjects/item/$child->ID",
+            "http://localhost/admin/pages/edit/$page->ID",
             $page->getCMSEditLinkForManagedDataObject($child, 'Parent')
         );
     }
@@ -1687,7 +1549,7 @@ class SiteTreeTest extends SapphireTest
             $page->getCMSEditLink()
         );
         $this->assertSame(
-            "http://localhost/admin/pages/edit/$page->ID/field/ChildObjects/item/$child->ID",
+            "http://localhost/admin/pages/edit/$page->ID",
             $child->getCMSEditLink()
         );
     }
@@ -1726,8 +1588,7 @@ class SiteTreeTest extends SapphireTest
         $childPage = $this->objFromFixture(SiteTree::class, 'breadcrumbs2');
         $parentPage->doUnpublish();
         $childPage->doUnpublish();
-        $actions = $childPage->getCMSActions()->getDataFields();
-        $this->assertArrayHasKey('action_publish', $actions);
+        $this->assertTrue($childPage->canPublish());
         Config::modify()->set(SiteTree::class, 'enforce_strict_hierarchy', false);
     }
 

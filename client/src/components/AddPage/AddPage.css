@@ -1,0 +1,18 @@
+.add-page {
+  max-width: 40rem;
+}
+
+.add-page__choice {
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-2);
+}
+
+.add-page__description {
+  margin-inline-start: var(--ss-space-3);
+}
+
+.add-page__actions {
+  display: flex;
+  gap: var(--ss-space-2);
+}

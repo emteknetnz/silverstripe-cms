@@ -345,7 +345,7 @@ class MovePageTest extends PageApiTestCase
         $this->assertSame($before, $this->snapshotOf([$mover, $target]));
     }
 
-    public function testTheSettingsVariantsReadOnlyParentIDDoesNotStopTheMove(): void
+    public function testTheSettingsVariantsParentIDDoesNotStopTheMove(): void
     {
         $mover = $this->createPage('Mover');
         $target = $this->createPage('Target');
@@ -354,7 +354,7 @@ class MovePageTest extends PageApiTestCase
         $this->assertStatus(200, $schemaResponse);
         $field = $this->schemaFieldOf($this->decode($schemaResponse), 'ParentID');
         $this->assertNotNull($field);
-        $this->assertTrue($field['readOnly']);
+        $this->assertFalse($field['readOnly']);
         $response = $this->sendMove($mover, ['ParentID' => $target->ID]);
         $this->assertStatus(200, $response);
         $this->assertEquals($target->ID, $this->storedDraft($mover->ID)->ParentID);

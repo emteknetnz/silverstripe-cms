@@ -1,0 +1,9 @@
+.page-list__up {
+  display: inline-block;
+  margin-block-end: var(--ss-space-2);
+}
+
+/* The glyph of a closed tree row, in admin's Tree.css */
+.page-list__children::before {
+  content: '\25B8' / '';
+}

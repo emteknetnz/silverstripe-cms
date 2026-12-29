@@ -1,21 +1,17 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  _t,
-  callApi,
-  getApiUrl,
-  Tree,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@silverstripe/admin';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { _t, callApi, getApiUrl, Tree, useMutation, useQueryClient } from '@silverstripe/admin';
 import type { ApiRecord, MovePosition, TreeItemNode } from '@silverstripe/admin';
+import { sectionRoute } from '../../lib/sectionRoute';
+import { usePage } from '../../lib/usePage';
 import { buildMoveRequest } from './buildMoveRequest';
 import './PageTree.css';
 
 type PageTreeProps = {
   sectionPath: string;
   activeId: number | null;
+  /** The query that a link to a page carries, such as the preview mode */
+  linkQuery?: string;
 };
 
 type PageMove = {
@@ -25,20 +21,12 @@ type PageMove = {
 };
 
 /** The page tree of the Pages section, opened at the active page */
-const PageTree = ({ sectionPath, activeId }: PageTreeProps) => {
+const PageTree = ({ sectionPath, activeId, linkQuery = '' }: PageTreeProps) => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const listUrl = `${getApiUrl()}/cms/pages`;
-  const segment = sectionPath.split('/').filter(Boolean).at(-1) ?? '';
-  // Not under ['record'], because a refetch of that key resets an edited form
-  const activePage = useQuery({
-    queryKey: ['pagetree', 'record', activeId],
-    queryFn: () => callApi<ApiRecord>('GET', `${listUrl}/${activeId}`),
-    enabled: activeId !== null,
-    retry: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    staleTime: Infinity,
-  });
+  const route = sectionRoute(sectionPath);
+  const activePage = usePage(activeId);
   const queryClient = useQueryClient();
   const move = useMutation({
     mutationFn: ({ dragged, target, position }: PageMove) =>
@@ -49,6 +37,7 @@ const PageTree = ({ sectionPath, activeId }: PageTreeProps) => {
     // Not returned, because the mutation would hold back its error until the branches are read
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['pagetree'] });
+      void queryClient.invalidateQueries({ queryKey: ['list', listUrl] });
     },
   });
   const isReady = activeId === null || !activePage.isPending;
@@ -68,7 +57,13 @@ const PageTree = ({ sectionPath, activeId }: PageTreeProps) => {
           queryKeyPrefix={['pagetree']}
           activeId={activeId}
           ancestors={activePage.data?.meta.ancestors?.map(({ ID }) => ID)}
-          onAction={(item) => navigate(`/${segment}/edit/${item.ID}`)}
+          onAction={(item) => {
+            const path = `${route}/edit/${item.ID}`;
+            // The router does not see a change of the mode, so this would count as leaving the form
+            if (path !== pathname) {
+              navigate(`${path}${linkQuery}`);
+            }
+          }}
           onMove={(dragged, target, position) => move.mutate({ dragged, target, position })}
         />
       )}

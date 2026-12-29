@@ -254,7 +254,9 @@ class PageAccessTest extends ApiTestCase
         $response = $this->send('GET', PageAccessTest::ROOT . '?filter[ParentID]=0', null, 'paged-list');
         $this->assertStatus(200, $response);
         $rows = array_column($this->decode($response)['items'], 'meta', 'Title');
-        $this->assertTrue($rows['Mine']['can']['delete']);
+        $this->assertTrue($rows['Mine']['can']['archive']);
+        $this->assertFalse($rows['Theirs']['can']['archive']);
+        $this->assertFalse($rows['Mine']['can']['delete']);
         $this->assertFalse($rows['Theirs']['can']['delete']);
     }
 

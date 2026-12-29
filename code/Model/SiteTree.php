@@ -7,13 +7,10 @@ use SilverStripe\Admin\CMSEditLinkExtension;
 use SilverStripe\Admin\LeftAndMain;
 use SilverStripe\Assets\Shortcodes\FileLinkTracking;
 use SilverStripe\CMS\Controllers\CMSMain;
-use SilverStripe\CMS\Controllers\CMSSiteTreeFilter;
-use SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search;
 use SilverStripe\CMS\Controllers\ContentController;
 use SilverStripe\CMS\Controllers\ModelAsController;
 use SilverStripe\CMS\Controllers\RootURLController;
 use SilverStripe\CMS\Forms\SiteTreeURLSegmentField;
-use SilverStripe\CMS\Search\SiteTreeSearchContext;
 use SilverStripe\Control\ContentNegotiator;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
@@ -28,7 +25,6 @@ use SilverStripe\Forms\CompositeField;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\FieldGroup;
 use SilverStripe\Forms\FieldList;
-use SilverStripe\Forms\FormAction;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\Forms\GridField\GridFieldDataColumns;
@@ -292,7 +288,6 @@ class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvi
     ];
 
     private static $searchable_fields = [
-        // See also searchableFields() which adds `FilterClass`
         'ClassName' => [
             'general' => false,
         ],
@@ -2200,187 +2195,6 @@ class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvi
         return SiteTree::$_cache_field_labels[$cacheKey];
     }
 
-    /**
-     * Get the actions available in the CMS for this page - eg Save, Publish.
-     *
-     * Frontend scripts and styles know how to handle the following FormFields:
-     * - top-level FormActions appear as standalone buttons
-     * - top-level CompositeField with FormActions within appear as grouped buttons
-     * - TabSet & Tabs appear as a drop ups
-     * - FormActions within the Tab are restyled as links
-     * - major actions can provide alternate states for richer presentation (see ssui.button widget extension)
-     *
-     * @return FieldList The available actions for this page.
-     */
-    public function getCMSActions()
-    {
-        // Get status of page
-        $isOnDraft = $this->isOnDraft();
-        $isPublished = $this->isPublished();
-        $stagesDiffer = $this->stagesDiffer();
-
-        // Check permissions
-        $canPublish = $this->canPublish();
-        $canUnpublish = $this->canUnpublish();
-        $canEdit = $this->canEdit();
-
-        // Major actions appear as buttons immediately visible as page actions.
-        $majorActions = CompositeField::create()->setName('MajorActions');
-        $majorActions->setFieldHolderTemplate(get_class($majorActions) . '_holder_buttongroup');
-
-        // Minor options are hidden behind a drop-up and appear as links (although they are still FormActions).
-        $rootTabSet = new TabSet('ActionMenus');
-        $moreOptions = new Tab(
-            'MoreOptions',
-            _t(__CLASS__.'.MoreOptions', 'More options', 'Expands a view for more buttons')
-        );
-        $moreOptions->setIcon('dot-3');
-        $moreOptions->addExtraClass('popover-actions-simulate popover-actions-simulate--no-icon btn--icon-xl');
-        $rootTabSet->push($moreOptions);
-        $rootTabSet->addExtraClass('ss-ui-action-tabset action-menus noborder');
-
-        // Render page information into the "more-options" drop-up, on the top.
-        $liveRecord = Versioned::get_by_stage(SiteTree::class, Versioned::LIVE)->byID($this->ID);
-        $infoTemplate = SSViewer::get_templates_by_class(static::class, '_Information', SiteTree::class);
-        $moreOptions->push(
-            new LiteralField(
-                'Information',
-                $this->customise([
-                    'Live' => $liveRecord,
-                    'ExistsOnLive' => $isPublished
-                ])->renderWith($infoTemplate)
-            )
-        );
-
-        // "readonly"/viewing version that isn't the current version of the record
-        /** @var SiteTree $stageRecord */
-        $stageRecord = Versioned::get_by_stage(static::class, Versioned::DRAFT)->byID($this->ID);
-        if ($stageRecord && $stageRecord->Version != $this->Version) {
-            $moreOptions->push(FormAction::create('email', _t('SilverStripe\\CMS\\Controllers\\CMSMain.EMAIL', 'Email')));
-            $moreOptions->push(FormAction::create('rollback', _t('SilverStripe\\CMS\\Controllers\\CMSMain.ROLLBACK', 'Roll back to this version')));
-            $actions = new FieldList([$majorActions, $rootTabSet]);
-
-            // getCMSActions() can be extended with updateCMSActions() on a extension
-            $this->extend('updateCMSActions', $actions);
-            return $actions;
-        }
-
-        // "unpublish"
-        if ($isPublished && $isOnDraft && $canUnpublish) {
-            $moreOptions->push(
-                FormAction::create('unpublish', _t(__CLASS__.'.BUTTONUNPUBLISH', 'Unpublish'))
-                    ->setDescription(_t(__CLASS__.'.BUTTONUNPUBLISHDESC', 'Remove this page from the published site'))
-                    ->addExtraClass('btn-secondary' . ($this->isHomePage() ? ' homepage-warning' : ''))
-            );
-        }
-
-        // "rollback"
-        if ($isOnDraft && $isPublished && $canEdit && $stagesDiffer) {
-            $moreOptions->push(
-                FormAction::create('rollback', _t(__CLASS__.'.BUTTONCANCELDRAFT', 'Cancel draft changes'))
-                    ->setDescription(_t(
-                        'SilverStripe\\CMS\\Model\\SiteTree.BUTTONCANCELDRAFTDESC',
-                        'Delete your draft and revert to the currently published page'
-                    ))
-                    ->addExtraClass('btn-secondary')
-            );
-        }
-
-        // "restore"
-        if ($canEdit && !$isOnDraft && $isPublished) {
-            $majorActions->push(
-                FormAction::create('revert', _t('SilverStripe\\CMS\\Controllers\\CMSMain.RESTORE', 'Restore'))
-                        ->setIcon('back-in-time')
-                    ->addExtraClass('btn-warning')
-                    ->setUseButtonTag(true)
-            );
-        }
-
-        // Check if we can restore a deleted page
-        // Note: It would be nice to have a canRestore() permission at some point
-        if ($canEdit && !$isOnDraft && !$isPublished) {
-            // Determine if we should force a restore to root (where once it was a subpage)
-            $restoreToRoot = $this->isParentArchived() && $this->config()->get('can_be_root');
-
-            // "restore"
-            $title = $restoreToRoot
-                ? _t('SilverStripe\\CMS\\Controllers\\CMSMain.RESTORE_TO_ROOT', 'Restore draft at top level')
-                : _t('SilverStripe\\CMS\\Controllers\\CMSMain.RESTORE', 'Restore draft');
-            $description = $restoreToRoot
-                ? _t('SilverStripe\\CMS\\Controllers\\CMSMain.RESTORE_TO_ROOT_DESC', 'Restore the archived version to draft as a top level page')
-                : _t('SilverStripe\\CMS\\Controllers\\CMSMain.RESTORE_DESC', 'Restore the archived version to draft');
-            if (!$this->isParentArchived() || $restoreToRoot) {
-                $majorActions->push(
-                    FormAction::create('restore', $title)
-                        ->setIcon('back-in-time')
-                        ->setDescription($description)
-                        ->setAttribute('data-to-root', $restoreToRoot)
-                        ->addExtraClass('btn-warning')
-                        ->setUseButtonTag(true)
-                );
-            }
-        }
-
-        // If a page is on any stage it can be archived
-        if (($isOnDraft || $isPublished) && $this->canDelete()) {
-            $title = $isPublished
-                ? _t('SilverStripe\\CMS\\Controllers\\CMSMain.UNPUBLISH_AND_ARCHIVE', 'Unpublish and archive')
-                : _t('SilverStripe\\CMS\\Controllers\\CMSMain.ARCHIVE', 'Archive');
-            $moreOptions->push(
-                FormAction::create('archive', $title)
-                    ->addExtraClass('delete btn btn-secondary' . ($this->isHomePage() ? ' homepage-warning' : ''))
-                    ->setDescription(_t(
-                        'SilverStripe\\CMS\\Model\\SiteTree.BUTTONDELETEDESC',
-                        'Remove from draft/live and send to archive'
-                    ))
-            );
-        }
-
-        // "save", supports an alternate state that is still clickable, but notifies the user that the action is not needed.
-        $noChangesClasses = 'btn-outline-primary';
-        if ($canEdit && $isOnDraft) {
-            $majorActions->push(
-                FormAction::create('save', _t(__CLASS__.'.BUTTONSAVED', 'Saved'))
-                    ->setIcon('tick')
-                    ->setAttribute('data-icon-alternate', 'save')
-                    ->addExtraClass($noChangesClasses)
-                    ->setAttribute('data-btn-alternate-add', 'btn-primary')
-                    ->setAttribute('data-btn-alternate-remove', $noChangesClasses)
-                    ->setUseButtonTag(true)
-                    ->setAttribute('data-text-alternate', _t('SilverStripe\\CMS\\Controllers\\CMSMain.SAVEDRAFT', 'Save'))
-            );
-        }
-
-        if ($canPublish && $isOnDraft) {
-            // "publish", as with "save", it supports an alternate state to show when action is needed.
-            $majorActions->push(
-                $publish = FormAction::create('publish', _t(__CLASS__.'.BUTTONPUBLISHED', 'Published'))
-                    ->setIcon('tick')
-                    ->setAttribute('data-icon-alternate', 'rocket')
-                    ->addExtraClass($noChangesClasses)
-                    ->setAttribute('data-btn-alternate-add', 'btn-primary')
-                    ->setAttribute('data-btn-alternate-remove', $noChangesClasses)
-                    ->setUseButtonTag(true)
-                    ->setAttribute('data-text-alternate', _t(__CLASS__.'.BUTTONSAVEPUBLISH', 'Publish'))
-            );
-
-            // Set up the initial state of the button to reflect the state of the underlying SiteTree object.
-            if ($stagesDiffer) {
-                $publish->setIcon('rocket');
-                $publish->addExtraClass('btn-primary');
-                $publish->setTitle(_t(__CLASS__.'.BUTTONSAVEPUBLISH', 'Publish'));
-                $publish->removeExtraClass($noChangesClasses);
-            }
-        }
-
-        $actions = new FieldList([$majorActions, $rootTabSet]);
-
-        // Hook for extensions to add/remove actions.
-        $this->extend('updateCMSActions', $actions);
-
-        return $actions;
-    }
-
     protected function onAfterPublish()
     {
         // Force live sort order to match stage sort order
@@ -2842,43 +2656,9 @@ class SiteTree extends DataObject implements PermissionProvider, i18nEntityProvi
         return $this->URLSegment === RootURLController::get_homepage_link();
     }
 
-    public function getDefaultSearchContext()
-    {
-        return SiteTreeSearchContext::create(
-            static::class,
-            $this->scaffoldSearchFields(),
-            $this->defaultSearchFilters()
-        );
-    }
-
-    public function searchableFields()
-    {
-        $fields = parent::searchableFields();
-        // Push `FilterClass` to the top of the fields list
-        $fields = array_merge([
-            'FilterClass' => [
-                'filter' => '',
-                'general' => false,
-                'title' => _t(__CLASS__ . '.Filter_Status', 'Page status'),
-                'field' => DropdownField::class,
-            ]
-        ], $fields);
-        return $fields;
-    }
-
     public function scaffoldSearchFields($_params = null)
     {
         $fields = parent::scaffoldSearchFields($_params);
-
-        // Update "Status" sources
-        $filters = CMSSiteTreeFilter::get_all_filters();
-        // Remove 'All records' as we set that to empty/default value
-        unset($filters[CMSSiteTreeFilter_Search::class]);
-        $filterClassField = $fields->dataFieldByName('FilterClass');
-        if ($filterClassField) {
-            $title = CMSSiteTreeFilter_Search::singleton()->title();
-            $filterClassField->setSource($filters)->setEmptyString($title);
-        }
 
         // Update "Page type" sources
         $classNames = [];

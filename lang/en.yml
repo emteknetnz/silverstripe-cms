@@ -49,7 +49,6 @@ en:
     Create: Create
     DUPLICATED: "Duplicated '{title}' successfully"
     DUPLICATEDWITHCHILDREN: "Duplicated '{title}' and children successfully"
-    EMAIL: Email
     ListView: 'List View'
     MENUTITLE: Pages
     NEWPAGE: 'New {pagetype}'
@@ -76,12 +75,7 @@ en:
     REMOVEDPAGEFROMDRAFT: "Removed '{title}' from the draft site"
     REORGANISATIONSUCCESSFUL: 'Reorganised the site tree successfully.'
     REORGANISATIONSUCCESSFUL2: 'Reorganised the tree successfully.'
-    RESTORE: 'Restore draft'
     RESTORED: "Restored '{title}' successfully"
-    RESTORE_DESC: 'Restore the archived version to draft'
-    RESTORE_TO_ROOT: 'Restore draft at top level'
-    RESTORE_TO_ROOT_DESC: 'Restore the archived version to draft as a top level page'
-    ROLLBACK: 'Roll back to this version'
     ROLLEDBACKPUBv2: 'Rolled back to published version.'
     ROLLEDBACKVERSIONv2: 'Rolled back to version #{version}.'
     SAVED: "Saved '{title}' successfully."
@@ -132,20 +126,6 @@ en:
     ListView: 'List View'
     MENUTITLE: Pages
     TreeView: 'Tree View'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_ChangedPages:
-    Title: 'Modified pages'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_DeletedPages:
-    Title: 'All pages, including archived'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_PublishedPages:
-    Title: 'Published pages'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_Search:
-    Title: 'All pages'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDeletedPages:
-    Title: 'Archived pages'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusDraftPages:
-    Title: 'Draft pages'
-  SilverStripe\CMS\Controllers\CMSSiteTreeFilter_StatusRemovedFromDraftPages:
-    Title: 'Live but removed from draft'
   SilverStripe\CMS\Controllers\ContentController:
     ARCHIVEDSITEFROM: 'Archived site from'
     CMS: CMS
@@ -183,11 +163,9 @@ en:
     SELECT_PAGE: 'Select a page'
   SilverStripe\CMS\Forms\SiteTreeURLSegmentField:
     Cancel: Cancel
-    EMPTY: 'Please enter a URL segment or click cancel'
     Edit: Edit
     HelpChars: ' Special characters are automatically converted or removed.'
     OK: OK
-    ViewDraft: 'View the draft page'
   SilverStripe\CMS\Model\RedirectorPage:
     CLASS_DESCRIPTION: 'Redirects requests to another location'
     DESCRIPTION: 'Redirects to an internal page or an external URL'
@@ -218,12 +196,11 @@ en:
     ACCESSONLYTHESE: 'Only these groups (choose from list)'
     ADDEDTODRAFTHELP: 'Page has not been published yet'
     ADDEDTODRAFTSHORT: Draft
+    ALERTCLASSNAME: 'The page type will be updated after the page is saved'
     APPEARSVIRTUALPAGES: 'This content also appears on the virtual pages in the {title} sections.'
     ARCHIVEDPAGEHELP: 'Page is removed from draft and live'
     ARCHIVEDPAGESHORT: Archived
     BUTTONCANCELDRAFT: 'Cancel draft changes'
-    BUTTONCANCELDRAFTDESC: 'Delete your draft and revert to the currently published page'
-    BUTTONDELETEDESC: 'Remove from draft/live and send to archive'
     BUTTONPUBLISHED: Published
     BUTTONSAVED: Saved
     BUTTONSAVEPUBLISH: Publish
@@ -250,11 +227,11 @@ en:
     EDIT_ALL_HELP: 'Ability to edit any page on the site, regardless of the settings on the Access tab.  Requires the "Access to ''Pages'' section" permission'
     Editors: 'Editors Groups'
     Filter_ClassName_Any: Any
-    Filter_Status: 'Page status'
     HASBROKENLINKS: 'This page has broken links.'
     HTMLEDITORTITLE: Content
     INHERIT: 'Inherit from parent page'
     INHERITSITECONFIG: 'Inherit from site access settings'
+    INHERITED_RULE: 'The inherited rule is: {rule}'
     InvalidExtraMeta: 'Custom Meta Tags does not contain valid HTML'
     LASTPUBLISHED: 'Last published'
     LASTSAVED: 'Last saved'
@@ -290,6 +267,7 @@ en:
       other: '{count} Pages'
     PageTypNotAllowedOnRoot: 'Page type "{type}" is not allowed on the root level'
     PageTypeNotAllowed: 'Page type "{type}" not allowed as child of this parent page'
+    REMOVE_HOMEPAGE_WARNING: 'Warning: This page is the home page. Visitors will not be able to view it.'
     REMOVE_INSTALL_WARNING: 'Warning: You should remove install.php from this SilverStripe install for security reasons.'
     REORGANISE_DESCRIPTION: 'Change site structure'
     REORGANISE_HELP: 'Rearrange pages in the site tree through drag&drop.'
@@ -302,6 +280,7 @@ en:
     TOPLEVEL: 'Site Content (Top Level)'
     TREETITLE: 'Page name'
     TREETYPE: 'Page type'
+    UNPUBLISH_CONFIRM: 'Are you sure you want to remove your page from the published site?\n\nThis page will still be available in the sitetree as draft.'
     UNTITLED: 'Untitled {pagetype}'
     URLSegment: 'URL segment'
     UntitledDependentObject: 'Untitled {instanceType}'

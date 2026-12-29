@@ -10,6 +10,7 @@ SilverStripe\Admin\Api\ResourceRegistry:
       group: ParentID
       hierarchy: true
       sort: Sort
+      deletable: false
       list_fields:
         - Title
         - MenuTitle
@@ -17,6 +18,7 @@ SilverStripe\Admin\Api\ResourceRegistry:
         - ParentID
         - Sort
         - ShowInMenus
+        - LastEdited
       variants:
         settings:
           method: getSettingsFields
@@ -39,11 +41,13 @@ SilverStripe\Admin\Api\Operations\OperationRegistry:
     - name: unpublish
       classes: [SilverStripe\CMS\Model\SiteTree]
       can: canUnpublish
+      confirm: getApiUnpublishConfirm
       writes_live: true
       handler: SilverStripe\CMS\Api\UnpublishPageHandler
     - name: archive
       classes: [SilverStripe\CMS\Model\SiteTree]
       can: canDelete
+      confirm: getApiArchiveConfirm
       writes_live: true
       handler: SilverStripe\CMS\Api\ArchivePageHandler
     - name: duplicate

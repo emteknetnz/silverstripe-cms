@@ -2,16 +2,11 @@
 
 namespace SilverStripe\CMS\Forms;
 
-use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Control\Controller;
-use SilverStripe\Control\HTTPRequest;
-use SilverStripe\Core\Convert;
 use SilverStripe\Forms\TextField;
-use SilverStripe\View\Requirements;
 
 /**
- * Used to edit the SiteTree->URLSegment property, and suggest input based on the serverside rules
- * defined through {@link SiteTree->generateURLSegment()} and {@link URLSegmentFilter}.
+ * Used to edit the SiteTree->URLSegment property.
  *
  * Note: The actual conversion for saving the value takes place in the model layer.
  */
@@ -38,10 +33,6 @@ class SiteTreeURLSegmentField extends TextField
      */
     protected $defaultUrl;
 
-    private static $allowed_actions = [
-        'suggest'
-    ];
-
     public function getFormattedValue(): mixed
     {
         return rawurldecode($this->value ?? '');
@@ -62,43 +53,6 @@ class SiteTreeURLSegmentField extends TextField
     public function Field($properties = [])
     {
         return parent::Field($properties);
-    }
-
-    /**
-     * @param HTTPRequest $request
-     * @return string
-     */
-    public function suggest($request)
-    {
-        if (!$request->getVar('value')) {
-            return $this->httpError(
-                405,
-                _t('SilverStripe\\CMS\\Forms\\SiteTreeURLSegmentField.EMPTY', 'Please enter a URL segment or click cancel')
-            );
-        }
-        $page = $this->getPage();
-
-        // Same logic as SiteTree->onBeforeWrite
-        $page->URLSegment = $page->generateURLSegment($request->getVar('value'));
-        $count = 2;
-        while (!$page->validURLSegment()) {
-            $page->URLSegment = preg_replace('/-[0-9]+$/', '', $page->URLSegment ?? '') . '-' . $count;
-            $count++;
-        }
-
-        Controller::curr()->getResponse()->addHeader('Content-Type', 'application/json');
-        return json_encode(['value' => $page->URLSegment]);
-    }
-
-    /**
-     * @return SiteTree
-     */
-    public function getPage()
-    {
-        $idField = $this->getForm()->Fields()->dataFieldByName('ID');
-        return ($idField && $idField->getValue())
-            ? SiteTree::get()->byID($idField->getValue())
-            : SiteTree::singleton();
     }
 
     /**
@@ -181,6 +135,8 @@ class SiteTreeURLSegmentField extends TextField
         $newInst->urlPrefix = $this->urlPrefix;
         $newInst->urlSuffix = $this->urlSuffix;
         $newInst->defaultUrl = $this->defaultUrl;
+        // The served form needs data.segment on the read-only field too
+        $newInst->schemaData = $this->schemaData;
         return $newInst;
     }
 }

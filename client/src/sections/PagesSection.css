@@ -3,3 +3,7 @@
   grid-template-columns: 20rem minmax(0, 1fr);
   gap: var(--ss-space-3);
 }
+
+.pages-section__main {
+  min-width: 0;
+}

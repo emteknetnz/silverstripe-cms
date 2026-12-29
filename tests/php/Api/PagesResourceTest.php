@@ -189,13 +189,14 @@ class PagesResourceTest extends ApiTestCase
         $this->assertStatus(200, $response);
         $items = $this->decode($response)['items'];
         $this->assertSame(['First', 'Second'], array_column($items, 'Title'));
-        $expectedKeys = ['ID', 'Title', 'MenuTitle', 'URLSegment', 'ParentID', 'Sort', 'ShowInMenus', 'meta', 'links'];
+        $expectedKeys = ['ID', 'Title', 'MenuTitle', 'URLSegment', 'ParentID', 'Sort', 'ShowInMenus', 'LastEdited', 'meta', 'links'];
         sort($expectedKeys);
         foreach ($items as $item) {
             $keys = array_keys($item);
             sort($keys);
             $this->assertSame($expectedKeys, $keys);
-            $this->assertSame([], array_diff(['className', 'status', 'hasChildren', 'access', 'can'], array_keys($item['meta'])));
+            $this->assertIsString($item['LastEdited']);
+            $this->assertSame([], array_diff(['className', 'status', 'hasChildren', 'access', 'can', 'typeTitle'], array_keys($item['meta'])));
             $this->assertSame([], array_diff(['edit', 'delete', 'addChildren'], array_keys($item['meta']['can'])));
             $this->assertSame('draft', $item['meta']['status']);
         }
@@ -332,7 +333,7 @@ class PagesResourceTest extends ApiTestCase
         $this->assertSame('Home', $this->storedDraft($page->ID)->Title);
     }
 
-    public function testSettingsVariantServesParentTypeAndParentIDReadOnly(): void
+    public function testSettingsVariantServesParentTypeReadOnlyAndParentIDWritable(): void
     {
         $parent = $this->createPage('Parent');
         $child = $this->createPage('Child', $parent->ID);
@@ -340,7 +341,7 @@ class PagesResourceTest extends ApiTestCase
         $response = $this->apiGet($this->pageUrl($child, '/schema' . PagesResourceTest::SETTINGS), 'form-schema');
         $this->assertStatus(200, $response);
         $schema = $this->decode($response);
-        $this->assertTrue($this->schemaField($schema, 'ParentID')['readOnly']);
+        $this->assertFalse($this->schemaField($schema, 'ParentID')['readOnly']);
         $this->assertTrue($this->schemaField($schema, 'ParentType')['readOnly']);
         $this->assertFalse($this->schemaField($schema, 'ShowInMenus')['readOnly']);
         $record = $this->readRecord($this->pageUrl($child, PagesResourceTest::SETTINGS));

@@ -1,0 +1,17 @@
+.page-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ss-space-2);
+  margin-block-end: var(--ss-space-2);
+}
+
+.page-toolbar__views,
+.page-toolbar__search {
+  display: flex;
+  gap: var(--ss-space-2);
+}
+
+.page-toolbar__search {
+  align-self: stretch;
+}

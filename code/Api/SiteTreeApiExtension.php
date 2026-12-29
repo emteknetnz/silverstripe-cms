@@ -6,26 +6,50 @@ namespace SilverStripe\CMS\Api;
 
 use ReflectionMethod;
 use WeakMap;
+use SilverStripe\Admin\Api\Records\HierarchyResolver;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\LeftAndMain;
+use SilverStripe\CMS\Controllers\CMSMain;
+use SilverStripe\CMS\Forms\SiteTreeURLSegmentField;
+use SilverStripe\CMS\Model\RedirectorPage;
 use SilverStripe\CMS\Model\SiteTree;
+use SilverStripe\Control\Controller;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Extension;
 use SilverStripe\Forms\FieldList;
+use SilverStripe\Forms\SelectField;
+use SilverStripe\ORM\FieldType\DBField;
 use SilverStripe\Security\InheritedPermissions;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
 use SilverStripe\Versioned\Versioned;
 
 /**
- * What the pages resource adds to a page: the effective access rule and the add-children flag in meta, no ParentID
- * in the settings form of a user who may not reorganise the tree, and the batch forms of canView() and of the
- * permissions that a list row reads.
+ * What the pages resource adds to a page, in meta, in the forms and in the batch permission checks.
  *
  * @extends Extension<SiteTree>
  */
 class SiteTreeApiExtension extends Extension
 {
+    /**
+     * For each access picker of the settings form, the field and the value that it shows for
+     */
+    private const ACCESS_PICKERS = [
+        'ViewerGroups' => ['CanViewType', InheritedPermissions::ONLY_THESE_USERS],
+        'ViewerMembers' => ['CanViewType', InheritedPermissions::ONLY_THESE_MEMBERS],
+        'EditorGroups' => ['CanEditType', InheritedPermissions::ONLY_THESE_USERS],
+        'EditorMembers' => ['CanEditType', InheritedPermissions::ONLY_THESE_MEMBERS],
+    ];
+
+    /**
+     * For each target field of a redirector page, by form field name, the RedirectionType that it shows for
+     */
+    private const REDIRECT_TARGETS = [
+        'LinkToID' => 'Internal',
+        'ExternalURL' => 'External',
+        'LinkToFile' => 'File',
+    ];
+
     /**
      * Extensions on SiteTree whose canView() does not change the answer of the batch. Versioned is covered by the
      * non_live_permissions check in canBatch().
@@ -151,6 +175,40 @@ class SiteTreeApiExtension extends Extension
         $this->preparedAccess[$owner] = [$column => $holder] + ($this->preparedAccess[$owner] ?? []);
     }
 
+    public function getApiUnpublishConfirm(Member $member): string
+    {
+        if ($this->getOwner()->isHomePage()) {
+            return $this->getHomePageWarning();
+        }
+        return $this->breakLines(_t(
+            SiteTree::class . '.UNPUBLISH_CONFIRM',
+            'Are you sure you want to remove your page from the published site?'
+            . '\n\nThis page will still be available in the sitetree as draft.'
+        ));
+    }
+
+    public function getApiArchiveConfirm(Member $member): string
+    {
+        $page = $this->getOwner();
+        if ($page->isHomePage()) {
+            return $this->getHomePageWarning();
+        }
+        $entry = ResourceRegistry::singleton()->findForClass(SiteTree::class);
+        // Counts the children that the member cannot view, because archive removes them too
+        if (HierarchyResolver::singleton()->findParentIDsWithChildren($entry, [$page->ID])) {
+            return $this->breakLines(_t(
+                CMSMain::class . '.ArchiveWarningWithChildren',
+                'Warning: This page and all of its child pages will be unpublished before being sent to the archive.'
+                . '\n\nAre you sure you want to proceed?'
+            ));
+        }
+        return $this->breakLines(_t(
+            CMSMain::class . '.ArchiveWarning',
+            'Warning: This page will be unpublished before being sent to the archive.'
+            . '\n\nAre you sure you want to proceed?'
+        ));
+    }
+
     /**
      * The answer of the batch for the member that onPrepareApiListPage() read it for, which equals what canDelete() works out.
      */
@@ -169,6 +227,11 @@ class SiteTreeApiExtension extends Extension
             'edit' => $this->findAccess('CanEditType'),
         ];
         $meta['can']['addChildren'] = $this->getOwner()->canAddChildren($member);
+        $meta['typeTitle'] = $this->getOwner()->i18n_singular_name();
+        // Only a record has meta.slots, and a list row must cost no query of its own
+        if (isset($meta['slots']) && $this->getOwner()->exists()) {
+            $meta['page'] = $this->createPageMeta();
+        }
     }
 
     /**
@@ -190,9 +253,121 @@ class SiteTreeApiExtension extends Extension
 
     protected function updateApiFormFields(FieldList $fields, Member $member, string $variant): void
     {
-        if ($variant === 'settings' && !Permission::checkMember($member, 'SITETREE_REORGANISE')) {
+        if ($variant === '' && $this->getOwner() instanceof RedirectorPage) {
+            foreach (SiteTreeApiExtension::REDIRECT_TARGETS as $name => $type) {
+                $showWhen = ['field' => 'RedirectionType', 'values' => [$type]];
+                $fields->dataFieldByName($name)?->setSchemaData(['data' => ['showWhen' => $showWhen]]);
+            }
+        }
+        if ($variant === '') {
+            $this->describeUrlSegment($fields);
+        }
+        if ($variant !== 'settings') {
+            return;
+        }
+        if (!Permission::checkMember($member, 'SITETREE_REORGANISE')) {
             $fields->removeByName('ParentID');
         }
+        // A plain string is cast as HTML, which the schema sends as {"html": ...}. A read-only copy keeps a DBField
+        $description = DBField::create_field('Text', _t(
+            SiteTree::class . '.ALERTCLASSNAME',
+            'The page type will be updated after the page is saved'
+        ));
+        $fields->dataFieldByName('ClassName')?->setDescription($description); // @phpstan-ignore argument.type
+        foreach (SiteTreeApiExtension::ACCESS_PICKERS as $name => [$column, $value]) {
+            $showWhen = ['field' => $column, 'values' => [$value]];
+            $fields->dataFieldByName($name)?->setSchemaData(['data' => ['showWhen' => $showWhen]]);
+        }
+        $this->describeInheritedRules($fields);
+    }
+
+    /**
+     * Gives the URL segment field what its component needs, under keys that the served schema keeps
+     */
+    private function describeUrlSegment(FieldList $fields): void
+    {
+        $field = $fields->dataFieldByName('URLSegment');
+        if (!$field instanceof SiteTreeURLSegmentField) {
+            return;
+        }
+        $page = $this->getOwner();
+        $helper = [
+            'kind' => 'url-segment',
+            'resource' => ResourceRegistry::singleton()->findForClass(SiteTree::class)->getAddress(),
+            'operation' => 'suggest-url-segment',
+            'parent' => (int) $page->ParentID,
+        ];
+        if ($page->exists()) {
+            $helper['id'] = (int) $page->ID;
+        }
+        $field->setSchemaData(['data' => [
+            'helper' => $helper,
+            'segment' => [
+                'prefix' => $field->getURLPrefix(),
+                'suffix' => (string) $field->getURLSuffix(),
+                'defaultUrl' => (string) $field->getDefaultURL(),
+                'isPublished' => $page->exists() && $page->isPublished(),
+                'isHomePage' => $page->isHomePage(),
+            ],
+        ]]);
+        $helpText = trim((string) $field->getHelpText());
+        if ($helpText !== '') {
+            $field->setDescription(DBField::create_field('Text', $helpText)); // @phpstan-ignore argument.type
+        }
+    }
+
+    private function describeInheritedRules(FieldList $fields): void
+    {
+        foreach (['CanViewType', 'CanEditType'] as $column) {
+            $field = $fields->dataFieldByName($column);
+            if (!$field instanceof SelectField) {
+                continue;
+            }
+            if ($this->getOwner()->$column !== InheritedPermissions::INHERIT) {
+                continue;
+            }
+            $label = $field->getSource()[$this->findAccess($column)['type']] ?? null;
+            if ($label === null) {
+                continue;
+            }
+            $description = DBField::create_field('Text', _t(
+                SiteTree::class . '.INHERITED_RULE',
+                'The inherited rule is: {rule}',
+                ['rule' => $label]
+            ));
+            $field->setDescription($description); // @phpstan-ignore argument.type
+        }
+    }
+
+    /**
+     * @return array{lastEdited: string, lastPublished: ?string, liveVersion: ?int, previewUrl: string}
+     */
+    private function createPageMeta(): array
+    {
+        $page = $this->getOwner();
+        $live = Versioned::get_by_stage(SiteTree::class, Versioned::LIVE)->byID($page->ID);
+        return [
+            'lastEdited' => (string) $page->LastEdited,
+            'lastPublished' => $live ? (string) $live->LastEdited : null,
+            'liveVersion' => $live ? (int) $live->Version : null,
+            'previewUrl' => Controller::join_links((string) $page->PreviewLink(), '?stage=Stage&CMSPreview=1'),
+        ];
+    }
+
+    private function getHomePageWarning(): string
+    {
+        return _t(
+            SiteTree::class . '.REMOVE_HOMEPAGE_WARNING',
+            'Warning: This page is the home page. Visitors will not be able to view it.'
+        );
+    }
+
+    /**
+     * The YAML strings of these messages are single-quoted, so they hold a backslash and an n for each line break.
+     */
+    private function breakLines(string $message): string
+    {
+        return str_replace('\n', "\n", $message);
     }
 
     /**

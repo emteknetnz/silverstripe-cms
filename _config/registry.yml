@@ -4,6 +4,9 @@ Name: cms-registry
 SilverStripe\Admin\ComponentRegistry:
   SilverStripe\CMS\Controllers\CMSMain:
     component: 'silverstripe/cms:client/dist/esm/sections/PagesSection.js'
+  # Not exact, so that the read-only subclass has the same component
+  SilverStripe\CMS\Forms\SiteTreeURLSegmentField:
+    component: 'silverstripe/cms:client/dist/esm/fields/SiteTreeURLSegmentField.js'
 SilverStripe\Admin\UserInterface:
   modules:
     silverstripe-cms:
