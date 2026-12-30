@@ -8,7 +8,7 @@ import {
   restoreProperties,
 } from '../../../../../../admin/client/src/containers/AdminShell/tree/tests/treeHarness';
 import { flush } from '../../../../../../admin/client/src/esm/tests/shellHarness';
-import { stubRoutes } from '../../PageTree/tests/pageTreeHarness';
+import { getTree, stubRoutes } from '../../PageTree/tests/pageTreeHarness';
 import { queryGuardText, renderRouted } from './pageLeaveHarness';
 import { findPageName, pageRoutes, seedPageFiles } from './pageScreenHarness';
 
@@ -49,4 +49,24 @@ test('the tree item of the open content form asks nothing after a change of mode
   await findItem('Page 15');
   await userEvent.click(within(getItem('Page 15')).getByText('Page 15'));
   await expectStillEdited();
+});
+
+test('a link to the other form changes the form and leaves the tree in place', async () => {
+  stubRoutes(pageRoutes());
+  await renderRouted('edit', { hasToasts: false });
+  await findItem('Page 15');
+  const tree = getTree();
+  const forms = screen.getByRole('navigation', { name: 'Page forms' });
+  await userEvent.click(within(forms).getByRole('link', { name: 'Settings' }));
+  await screen.findByRole('checkbox', { name: 'Show in menus?' });
+  expect(getTree()).toBe(tree);
+  expect(screen.queryByRole('textbox', { name: 'Page name' })).toBeNull();
+  const settings = within(screen.getByRole('navigation', { name: 'Page forms' })).getByRole(
+    'link',
+    {
+      name: 'Settings',
+    },
+  );
+  expect(settings.getAttribute('aria-current')).toBe('page');
+  expect(queryGuardText()).toBeNull();
 });

@@ -125,6 +125,7 @@ const PageList = ({ parentId, sectionPath, sectionTitle }: PageListProps) => {
         filter={isSearching ? undefined : { ParentID: String(parentId) }}
         renderCell={renderCell}
         bulkActions={batchActions}
+        hasUnsupportedMarkers={false}
       />
     </div>
   );

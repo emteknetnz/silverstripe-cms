@@ -345,11 +345,11 @@ test('the field follows a save, which is no change of the title', async () => {
 
 test('a reread of an unsaved title with the same segment takes the offer away', async () => {
   useDebounceTimers();
-  const { requests, renderValues } = renderSegment();
+  const { requests, reloadValues } = renderSegment();
   changeTitle('Unsaved');
   await waitThePause();
   expect(getButton('Update URL')).toBeTruthy();
-  renderValues({ Title: 'From the server', URLSegment: 'about-us' });
+  reloadValues({ Title: 'From the server', URLSegment: 'about-us' });
   await waitThePause();
   expect(queryButton('Update URL')).toBeNull();
   expect(requests).toHaveLength(0);
@@ -357,9 +357,9 @@ test('a reread of an unsaved title with the same segment takes the offer away', 
 
 test('a reread of an unsaved title on a new page asks for nothing', async () => {
   useDebounceTimers();
-  const { requests, renderValues } = renderSegment({ value: 'new-page' });
+  const { requests, reloadValues } = renderSegment({ value: 'new-page' });
   changeTitle('Unsaved');
-  renderValues({ Title: 'From the server', URLSegment: 'new-page' });
+  reloadValues({ Title: 'From the server', URLSegment: 'new-page' });
   await waitThePause();
   expect(queryButton('Update URL')).toBeNull();
   expect(requests).toHaveLength(0);

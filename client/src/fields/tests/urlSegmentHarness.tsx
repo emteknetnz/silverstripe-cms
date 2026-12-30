@@ -5,7 +5,11 @@ import type { FormEvent, ReactNode } from 'react';
 import { vi } from 'vitest';
 import type { Helper } from '../../../../../admin/client/src/contract/types';
 import { FormStateProvider } from '../../../../../admin/client/src/lib/form/FormStateProvider';
-import { useField, useFormValues } from '../../../../../admin/client/src/lib/form/hooks';
+import {
+  useField,
+  useFormState,
+  useFormValues,
+} from '../../../../../admin/client/src/lib/form/hooks';
 import Modal from '../../../../../admin/client/src/components/Modal/Modal';
 import { FormFieldHolder } from '../../../../../admin/client/src/containers/AdminShell/form/FormFieldHolder';
 import { QueryHost } from '../../../../../admin/client/src/containers/AdminShell/form/tests/formHarness';
@@ -97,6 +101,12 @@ const Probe = () => {
   return <output aria-label="Current segment">{String(URLSegment)}</output>;
 };
 
+/** Hands the test the form's `reset`, which a Reload calls before it puts the new values in */
+const ResetProbe = ({ onReset }: { onReset: (reset: (values: Values) => void) => void }) => {
+  onReset(useFormState().reset);
+  return null;
+};
+
 const Frame = ({ onClosed, children }: { onClosed?: () => void; children: ReactNode }) =>
   onClosed ? (
     <Modal isOpen fade={false} title="Page settings" onClosed={onClosed}>
@@ -116,6 +126,7 @@ export const renderSegment = (options: Options = {}) => {
   const requests = stubRoutes([route]);
   const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
   const noSave = () => Promise.resolve(undefined);
+  let reset: (values: Values) => void = () => {};
   const host = (defaultValues: Values) => (
     <QueryHost>
       <FormStateProvider defaultValues={defaultValues} onSubmit={noSave}>
@@ -125,6 +136,11 @@ export const renderSegment = (options: Options = {}) => {
           <form onSubmit={onSubmit}>
             <Segment options={options} />
             <Probe />
+            <ResetProbe
+              onReset={(next) => {
+                reset = next;
+              }}
+            />
           </form>
         </Frame>
       </FormStateProvider>
@@ -136,6 +152,10 @@ export const renderSegment = (options: Options = {}) => {
     requests,
     onSubmit,
     renderValues: (values: Values) => view.rerender(host(values)),
+    reloadValues: (values: Values) => {
+      act(() => reset(values));
+      view.rerender(host(values));
+    },
   };
 };
 

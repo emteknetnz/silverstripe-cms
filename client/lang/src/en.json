@@ -3,6 +3,7 @@
   "CMS.AddSubPage": "Add new page here",
   "CMS.ANCHOR_SELECT_OR_TYPE": "Select or enter anchor",
   "CMS.BATCH_ARCHIVED": "Archived {num} page(s).",
+  "CMS.BATCH_LEFT_OUT": "{count} of them do not allow this action and are left out.",
   "CMS.BATCH_NONE_APPLY": "This action applies to none of the selected pages.",
   "CMS.BATCH_PUBLISHED": "Published {num} page(s).",
   "CMS.BATCH_UNPUBLISHED": "Unpublished {num} page(s).",

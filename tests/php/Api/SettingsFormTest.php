@@ -130,21 +130,21 @@ class SettingsFormTest extends PageApiTestCase
                 'siteEdit' => 'OnlyTheseUsers',
                 'ancestors' => 0,
                 'view' => 'Logged-in users',
-                'edit' => 'Only these groups (choose from list)',
+                'edit' => 'Only these groups: none',
             ],
             'parent' => [
                 'siteView' => 'LoggedInUsers',
                 'siteEdit' => 'LoggedInUsers',
                 'ancestors' => 1,
                 'view' => 'Anyone',
-                'edit' => 'Only these users (choose from list)',
+                'edit' => 'Only chosen users',
             ],
             'grandparent' => [
                 'siteView' => 'LoggedInUsers',
                 'siteEdit' => 'LoggedInUsers',
                 'ancestors' => 2,
                 'view' => 'Anyone',
-                'edit' => 'Only these users (choose from list)',
+                'edit' => 'Only chosen users',
             ],
         ];
     }

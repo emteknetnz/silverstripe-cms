@@ -1,28 +1,40 @@
-import { useEffect, useRef } from 'react';
-import { useFormState } from '@silverstripe/admin';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef } from 'react';
 import type { ApiRecord, RecordActionTools } from '@silverstripe/admin';
 import { usePage } from '../../lib/usePage';
 
-/** Brings the open form up to date after its page got another parent outside the form, by a drag in the tree */
-export const useFollowMove = (record: ApiRecord, tools: RecordActionTools) => {
-  const { isDirty } = useFormState();
-  const parentId = usePage(record.ID).data?.meta.ancestors?.at(-1)?.ID ?? 0;
-  const seenParentId = useRef(parentId);
-  const isStale = useRef(false);
+/** The time of the shared read's answer that was there when the form opened */
+export const OpenedAtContext = createContext(0);
+
+// The facts of a page that a change from beside the form can alter and that the form shows
+const readFacts = ({ meta }: ApiRecord) =>
+  JSON.stringify([
+    meta.status,
+    meta.page?.liveVersion,
+    meta.page?.previewUrl,
+    meta.ancestors?.map(({ ID }) => ID),
+  ]);
+
+/** Reads the open form again when a new answer of the shared read differs from its record */
+export const useFollowMove = (record: ApiRecord, tools: RecordActionTools, isBusy: boolean) => {
+  const { data: page, dataUpdatedAt } = usePage(record.ID);
+  const seenAt = useRef(useContext(OpenedAtContext));
+  const latestRecord = useRef(record);
+  useLayoutEffect(() => {
+    latestRecord.current = record;
+  });
 
   useEffect(() => {
-    if (seenParentId.current !== parentId) {
-      seenParentId.current = parentId;
-      // Equal after a move that the settings form saved itself. The content form holds no ParentID
-      isStale.current = record.ParentID !== parentId;
-      if (isStale.current && isDirty) {
-        // A reload would drop the edit, so only the token is read until the form is clean
+    // A save or an action reads the form itself, so the answer waits until it has ended
+    if (isBusy || page === undefined || page === null || seenAt.current === dataUpdatedAt) {
+      return undefined;
+    }
+    // TanStack Query renders the record that an action has just read one timer after its write
+    const timer = setTimeout(() => {
+      seenAt.current = dataUpdatedAt;
+      if (readFacts(page) !== readFacts(latestRecord.current)) {
         void tools.run('follow-move', tools.refreshRecord);
       }
-    }
-    if (isStale.current && !isDirty) {
-      isStale.current = false;
-      void tools.run('follow-move', tools.reload);
-    }
+    });
+    return () => clearTimeout(timer);
   });
 };

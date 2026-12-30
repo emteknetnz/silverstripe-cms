@@ -87,7 +87,13 @@ export const usePageBatchActions = (): ListBulkAction[] => {
       toast(_t('CMS.BATCH_NONE_APPLY', 'This action applies to none of the selected pages.'));
       return false;
     }
-    const message = inject(action.prompt, { num: String(rows.length) });
+    const leftOut = checked.length - rows.length;
+    const prompt = inject(action.prompt, { num: String(checked.length) });
+    const note = inject(
+      _t('CMS.BATCH_LEFT_OUT', '{count} of them do not allow this action and are left out.'),
+      { count: String(leftOut) },
+    );
+    const message = leftOut > 0 ? `${prompt}\n\n${note}` : prompt;
     if (!(await openConfirm({ title: label, message, confirmLabel: label, isDangerous }))) {
       return false;
     }

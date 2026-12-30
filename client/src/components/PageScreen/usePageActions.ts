@@ -61,7 +61,7 @@ export const usePageActions = (record: ApiRecord, tools: RecordActionTools): Pag
             published,
           );
         }
-        await tools.reload();
+        await tools.refreshRecord();
       },
     });
   }

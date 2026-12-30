@@ -305,6 +305,8 @@ test.each<{ view: View; body: Record<string, unknown> }>([
         () => {
           server.content = createState('draft', { token: view === 'edit' ? '"r2"' : '"op"' });
           server.settings = createSettingsState('draft', { token: '"r2"' });
+          server.contentSchema = { ...server.contentSchema, etag: '"r2"' };
+          server.settingsSchema = { ...server.settingsSchema, etag: '"r2"' };
           return json(200, createState('draft', { token: '"op"' }));
         },
       ],
@@ -325,8 +327,10 @@ test.each<{ view: View; body: Record<string, unknown> }>([
       expect(checkbox.checked).toBe(false);
     }
     const unpublished = requests.findIndex(({ method }) => method === 'POST');
-    expect(requests.slice(unpublished + 1).filter(({ path }) => path.endsWith('/schema'))).toEqual(
-      [],
+    await waitFor(() =>
+      expect(
+        requests.slice(unpublished + 1).filter(({ path }) => path.endsWith('/schema')),
+      ).toHaveLength(1),
     );
     await waitFor(() => expect(document.activeElement).toBe(getMoreOptions()));
     await waitFor(() => expect(readState(getButton('Publish'))).toEqual(ENABLED));

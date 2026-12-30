@@ -115,7 +115,6 @@ test('an edited form keeps its edit and saves with the new token after its page 
   await waitFor(() => expect(requests.slice(start)).toContainEqual(settingsRequest(15)));
   await flush();
   expect(box.checked).toBe(edited);
-  expect(requests.slice(start)).not.toContainEqual(settingsSchemaRequest(15));
 
   await userEvent.click(getButton('Save'));
 

@@ -150,7 +150,7 @@ const SiteTreeURLSegmentField = ({
     const previous = seen.current;
     seen.current = { title, stored, isTitleDirty };
     const isNewTitle = title !== previous.title;
-    // A save makes the title clean without a change. A reread leaves nothing dirty, also when the title was
+    // A save makes the title clean without a change. A Reload leaves nothing dirty, also when the title was
     const isSaved = !isNewTitle && previous.isTitleDirty && !isTitleDirty;
     const isFromServer = isNewTitle && !isTitleDirty && (!previous.isTitleDirty || !isSegmentDirty);
     if (!isSaved && !isNewTitle) {

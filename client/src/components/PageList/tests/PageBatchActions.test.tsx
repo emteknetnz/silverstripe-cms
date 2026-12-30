@@ -131,14 +131,22 @@ test.each<{
     label: 'Publish',
     operation: 'publish',
     ids: [1, 2, 3, 5, 6],
-    lines: ['You have 5 page(s) selected.', 'Do you really want to publish?'],
+    lines: [
+      'You have 6 page(s) selected.',
+      'Do you really want to publish?',
+      '1 of them do not allow this action and are left out.',
+    ],
     confirmClass: 'btn-primary',
   },
   {
     label: 'Unpublish',
     operation: 'unpublish',
     ids: [1, 3, 4, 6],
-    lines: ['You have 4 page(s) selected.', 'Do you really want to unpublish'],
+    lines: [
+      'You have 6 page(s) selected.',
+      'Do you really want to unpublish',
+      '2 of them do not allow this action and are left out.',
+    ],
     confirmClass: 'btn-primary',
   },
   {
@@ -146,9 +154,10 @@ test.each<{
     operation: 'archive',
     ids: [1, 2, 3, 4, 5],
     lines: [
-      'You have 5 page(s) selected.',
+      'You have 6 page(s) selected.',
       'Are you sure you want to archive these pages?',
       'These pages and all of their children pages will be unpublished and sent to the archive.',
+      '1 of them do not allow this action and are left out.',
     ],
     confirmClass: 'btn-danger',
   },
@@ -171,15 +180,16 @@ test.each<{
     await clickAction(label);
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: label })).toBeTruthy();
-    for (const line of lines) {
-      expect(dialog.textContent).toContain(line);
-    }
+    const question = dialog.textContent;
     const confirm = within(dialog).getByRole('button', { name: label });
     expect(confirm.classList.contains(confirmClass)).toBe(true);
     await userEvent.click(confirm);
     await waitFor(() => expect(readPosts(requests)).toHaveLength(1));
     await flush();
     expect(readPosts(requests)).toEqual([{ ...batchRequest(operation), body: { ids } }]);
+    for (const line of lines) {
+      expect(question).toContain(line);
+    }
   },
 );
 

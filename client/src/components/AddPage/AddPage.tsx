@@ -233,6 +233,8 @@ const AddPage = ({ parentId, sectionPath, sectionTitle }: AddPageProps) => {
           aria-labelledby={`${id}-name-label`}
           className="form-control"
           value={name}
+          // Text typed while the create runs would be lost when the new page opens
+          readOnly={create.isPending}
           onChange={(event) => setName(event.target.value)}
         />
       </div>

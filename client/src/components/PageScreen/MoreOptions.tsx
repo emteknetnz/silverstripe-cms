@@ -7,7 +7,7 @@ type MoreOptionsProps = {
   children: (dismiss: () => void) => ReactNode;
 };
 
-/** The "More options" button and the panel that it opens below itself */
+/** The "More options" button and the panel that it opens above itself */
 const MoreOptions = ({ children }: MoreOptionsProps) => {
   const [isOpen, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);

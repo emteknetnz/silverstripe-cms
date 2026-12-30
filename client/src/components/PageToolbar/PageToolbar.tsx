@@ -42,15 +42,16 @@ const PageSearch = ({ listRoute }: { listRoute: string }) => {
 
 /** The links, the actions and the search above the page tree */
 const PageToolbar = ({ sectionPath, activeId, hasSearch }: PageToolbarProps) => {
-  const canCreate = useApiRoot().modules.cms?.resources.pages?.can.create === true;
+  const canCreateAtRoot = useApiRoot().modules.cms?.resources.pages?.can.create === true;
   const { data: page } = usePage(activeId);
   const route = sectionRoute(sectionPath);
-  const parentId = page?.meta.can.addChildren === true ? page.ID : 0;
+  const rootId = canCreateAtRoot ? 0 : null;
+  const parentId = page?.meta.can.addChildren === true ? page.ID : rootId;
   const listId = page?.meta.ancestors?.at(-1)?.ID ?? 0;
 
   return (
     <div className="page-toolbar">
-      {canCreate && (
+      {parentId !== null && (
         <Link className="btn btn-primary" to={`${route}/add/${parentId}`}>
           {_t('SilverStripe\\CMS\\Controllers\\CMSMain.AddNewButton', 'Add new')}
         </Link>

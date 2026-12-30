@@ -129,9 +129,20 @@ class SiteTreeApiExtension extends Extension
         $ids = array_map(fn (SiteTree $record) => $record->ID, $records);
         if (!Permission::checkMember($member, ['ADMIN', 'SITETREE_EDIT_ALL'])) {
             $checker = $this->getOwner()->getPermissionChecker();
-            $checker->canEditMultiple($ids, $member, false);
-            // canDeleteMultiple() never caches its answer, so each record gets its own through canDelete()
-            $deletable = $checker->canDeleteMultiple($ids, $member, false);
+            // The batch asks the root rule once for each row that inherits it
+            $root = $checker instanceof InheritedPermissions ? $checker->getDefaultPermissions() : null;
+            if ($root) {
+                $checker->setDefaultPermissions(new MemoisedRootPermissionChecker($root));
+            }
+            try {
+                $checker->canEditMultiple($ids, $member, false);
+                // canDeleteMultiple() never caches its answer, so each record gets its own through canDelete()
+                $deletable = $checker->canDeleteMultiple($ids, $member, false);
+            } finally {
+                if ($root) {
+                    $checker->setDefaultPermissions($root);
+                }
+            }
             foreach ($records as $record) {
                 $record->setApiPreparedDeletable($member, !empty($deletable[$record->ID]));
             }
@@ -200,6 +211,12 @@ class SiteTreeApiExtension extends Extension
                 CMSMain::class . '.ArchiveWarningWithChildren',
                 'Warning: This page and all of its child pages will be unpublished before being sent to the archive.'
                 . '\n\nAre you sure you want to proceed?'
+            ));
+        }
+        if (!$page->isPublished()) {
+            return $this->breakLines(_t(
+                CMSMain::class . '.ArchiveWarningDraft',
+                'This page will be sent to the archive.\n\nAre you sure you want to proceed?'
             ));
         }
         return $this->breakLines(_t(
@@ -326,7 +343,7 @@ class SiteTreeApiExtension extends Extension
             if ($this->getOwner()->$column !== InheritedPermissions::INHERIT) {
                 continue;
             }
-            $label = $field->getSource()[$this->findAccess($column)['type']] ?? null;
+            $label = $this->findInheritedRuleText($field, $column);
             if ($label === null) {
                 continue;
             }
@@ -337,6 +354,29 @@ class SiteTreeApiExtension extends Extension
             ));
             $field->setDescription($description); // @phpstan-ignore argument.type
         }
+    }
+
+    /**
+     * The words for the rule that the column inherits, or null when the field has no option for it
+     */
+    private function findInheritedRuleText(SelectField $field, string $column): ?string
+    {
+        $type = $this->findAccess($column)['type'];
+        if ($type === InheritedPermissions::ONLY_THESE_MEMBERS) {
+            return _t(SiteTree::class . '.INHERITED_USERS', 'Only chosen users');
+        }
+        if ($type !== InheritedPermissions::ONLY_THESE_USERS) {
+            return $field->getSource()[$type] ?? null;
+        }
+        $holderID = $this->findHolder($column)['id'];
+        $holder = $holderID ? SiteTree::get_by_id($holderID) : $this->getOwner()->getSiteConfig();
+        $groups = $column === 'CanViewType' ? $holder->ViewerGroups() : $holder->EditorGroups();
+        $titles = $groups->sort('Title')->column('Title');
+        return _t(
+            SiteTree::class . '.INHERITED_GROUPS',
+            'Only these groups: {groups}',
+            ['groups' => $titles ? implode(', ', $titles) : _t(SiteTree::class . '.INHERITED_GROUPS_NONE', 'none')]
+        );
     }
 
     /**
@@ -375,13 +415,21 @@ class SiteTreeApiExtension extends Extension
      */
     private function findAccess(string $column): array
     {
-        $holder = ($this->preparedAccess[$this->getOwner()] ?? [])[$column] ?? $this->findRuleHolder([], $this->getOwner(), $column);
+        $holder = $this->findHolder($column);
         $registry = ResourceRegistry::singleton();
         if ($holder['id']) {
             return ['type' => $holder['type'], 'from' => $registry->findForClass(SiteTree::class)->getLink($holder['id'])];
         }
         $config = $this->getOwner()->getSiteConfig();
         return ['type' => (string) $config->$column, 'from' => $registry->findForClass($config::class)->getRecordLink($config)];
+    }
+
+    /**
+     * @return array{type: string, id: string}
+     */
+    private function findHolder(string $column): array
+    {
+        return ($this->preparedAccess[$this->getOwner()] ?? [])[$column] ?? $this->findRuleHolder([], $this->getOwner(), $column);
     }
 
     /**

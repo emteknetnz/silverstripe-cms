@@ -210,6 +210,7 @@ const savingRoutes = (
   const readTree = () => json(200, tree);
   return [
     [record(15), () => json(200, page)],
+    [schemaRequest(15), () => json(200, contentSchema(String(page.Title)))],
     [root({ at: '15' }), readTree],
     [root(), readTree],
     [
@@ -273,6 +274,7 @@ test('a failed second read of the page keeps the form', async () => {
   };
   const requests = stubRoutes([
     [record(15), () => (isSaved ? json(500, failure) : json(200, createPage()))],
+    [schemaRequest(15), () => json(200, contentSchema(isSaved ? 'About them' : 'About us'))],
     [
       patchRequest(15),
       () => {

@@ -1,4 +1,4 @@
-import { applyExtensions } from '@silverstripe/admin';
+import { applyExtensions, useFormState } from '@silverstripe/admin';
 import type { RecordActionsProps } from '@silverstripe/admin';
 import MoreOptions from './MoreOptions';
 import { isPageActions, type PageAction } from './pageActionList';
@@ -8,9 +8,12 @@ import { usePageActions } from './usePageActions';
 
 /** The actions of a page in the save bar of its content form and its settings form */
 const PageActions = ({ record, extensions, tools }: RecordActionsProps) => {
-  useFollowMove(record, tools);
   const core = usePageActions(record, tools);
   const actions = applyExtensions(extensions, 'updatePageActions', core, [record], isPageActions);
+  const { isSubmitting } = useFormState();
+  const isBusy =
+    isSubmitting || ['follow-move', ...actions.map(({ name }) => name)].some(tools.isBusy);
+  useFollowMove(record, tools, isBusy);
 
   const renderButton = (action: PageAction, className: string, dismiss?: () => void) => {
     const { name, label, onClick, disabled } = action;

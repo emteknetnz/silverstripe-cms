@@ -150,3 +150,27 @@ test('the list view has one search box, and so has the tree view', async () => {
   await waitFor(() => expect(readLocation()).toBe(L));
   expect(screen.getAllByRole('searchbox')).toEqual([getSearchBox('Search pages')]);
 });
+
+test('clearing the search of the page list shows the whole list again', async () => {
+  await seedPageFiles();
+  const request = listRequest({ q: 'grand' });
+  const all = rows([
+    { id: 31, title: 'Gamma' },
+    { id: 32, title: 'Delta' },
+  ]);
+  const requests = stubList([...pageRoutes(), TYPES_15, [request, found], [inParent(0), all]]);
+  renderAdd('');
+  await userEvent.type(getSearchBox('Search pages'), 'grand{Enter}');
+  await findTitle('Gamma');
+  await flush();
+  expect(getSearchBox().value).toBe('grand');
+  expect(screen.queryByText('Delta')).toBeNull();
+  await userEvent.clear(getSearchBox());
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await findTitle('Delta');
+  await flush();
+  expect(await findTitle('Gamma')).toBeTruthy();
+  expect(getSearchBox().value).toBe('');
+  expect(readLocation()).toBe(`${L}/list/0`);
+  expect(readListReads(requests)).toEqual([request, inParent(0)]);
+});

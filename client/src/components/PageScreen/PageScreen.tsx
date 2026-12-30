@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   _t,
@@ -17,6 +17,7 @@ import PagePreview from '../PagePreview/PagePreview';
 import PreviewModeSelector from '../PagePreview/PreviewModeSelector';
 import { PreviewReloadProvider } from '../PagePreview/previewReload';
 import PageActions from './PageActions';
+import { OpenedAtContext } from './useFollowMove';
 import './PageScreen.css';
 
 type PageScreenProps = {
@@ -30,6 +31,11 @@ type PageScreenProps = {
 
 const isString = (value: unknown): value is string => typeof value === 'string';
 
+const OpenedForm = ({ answeredAt, children }: { answeredAt: number; children: ReactNode }) => {
+  const [openedAt] = useState(answeredAt);
+  return <OpenedAtContext.Provider value={openedAt}>{children}</OpenedAtContext.Provider>;
+};
+
 /** The right side of the Pages section for one page: its heading and its content or settings form */
 const PageScreen = ({
   id,
@@ -42,7 +48,7 @@ const PageScreen = ({
   const queryClient = useQueryClient();
   const [loadCount, setLoadCount] = useState(0);
   const reloadPreview = () => setLoadCount((count) => count + 1);
-  const { data: page, error } = usePage(id);
+  const { data: page, error, dataUpdatedAt, isFetching } = usePage(id);
   const extensions = useExtensions(page?.meta.extensions ?? []);
   const heading =
     page && extensions
@@ -117,20 +123,27 @@ const PageScreen = ({
         {/* Hidden and not removed, so the form keeps what the user typed */}
         <div className="page-screen__form" hidden={mode === 'preview'}>
           <PreviewReloadProvider value={reloadPreview}>
-            <FormEditScreen
-              // Another page or the other form starts a form of its own
-              key={`${id}-${view}`}
-              recordUrl={`${getApiUrl()}/cms/pages/${id}`}
-              variant={view === 'settings' ? 'settings' : undefined}
-              omitFieldName={view === 'settings' ? 'ParentType' : null}
-              canDelete={false}
-              recordActions={PageActions}
-              savedLabel={_t('SilverStripe\\CMS\\Model\\SiteTree.BUTTONSAVED', 'Saved')}
-              // After the read, so the frame does not load the old address again
-              onSaved={() =>
-                void queryClient.invalidateQueries({ queryKey: ['pagetree'] }).then(reloadPreview)
-              }
-            />
+            {/* Another page or the other form starts a form of its own */}
+            <OpenedForm key={`${id}-${view}`} answeredAt={dataUpdatedAt}>
+              <FormEditScreen
+                recordUrl={`${getApiUrl()}/cms/pages/${id}`}
+                variant={view === 'settings' ? 'settings' : undefined}
+                omitFieldName={view === 'settings' ? 'ParentType' : null}
+                // The settings form reads another variant, and an answer that is being read again is old
+                initialRecord={
+                  view === 'edit' && !isFetching
+                    ? { record: page, readAt: dataUpdatedAt }
+                    : undefined
+                }
+                canDelete={false}
+                recordActions={PageActions}
+                savedLabel={_t('SilverStripe\\CMS\\Model\\SiteTree.BUTTONSAVED', 'Saved')}
+                // After the read, so the frame does not load the old address again
+                onWritten={() =>
+                  void queryClient.invalidateQueries({ queryKey: ['pagetree'] }).then(reloadPreview)
+                }
+              />
+            </OpenedForm>
           </PreviewReloadProvider>
         </div>
         {mode !== 'edit' && page.meta.page ? (

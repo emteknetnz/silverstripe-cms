@@ -37,6 +37,7 @@ en:
     AddNewButton: 'Add new'
     AddPageRestriction: 'Note: Some page types are not allowed for this selection'
     ArchiveWarning: 'Warning: This page will be unpublished before being sent to the archive.\n\nAre you sure you want to proceed?'
+    ArchiveWarningDraft: 'This page will be sent to the archive.\n\nAre you sure you want to proceed?'
     ArchiveWarningWithCampaigns: 'Warning: This page will be unpublished and automatically removed from their associated {NumCampaigns} before being sent to the archive.\n\nAre you sure you want to proceed?'
     ArchiveWarningWithChildren: 'Warning: This page and all of its child pages will be unpublished before being sent to the archive.\n\nAre you sure you want to proceed?'
     ArchiveWarningWithChildrenAndCampaigns: 'Warning: This page and all of its child pages will be unpublished and automatically removed from their associated {NumCampaigns} before being sent to the archive.\n\nAre you sure you want to proceed?'
@@ -230,7 +231,10 @@ en:
     HTMLEDITORTITLE: Content
     INHERIT: 'Inherit from parent page'
     INHERITSITECONFIG: 'Inherit from site access settings'
+    INHERITED_GROUPS: 'Only these groups: {groups}'
+    INHERITED_GROUPS_NONE: none
     INHERITED_RULE: 'The inherited rule is: {rule}'
+    INHERITED_USERS: 'Only chosen users'
     InvalidExtraMeta: 'Custom Meta Tags does not contain valid HTML'
     LASTPUBLISHED: 'Last published'
     LASTSAVED: 'Last saved'
