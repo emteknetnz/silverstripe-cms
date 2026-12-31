@@ -8,8 +8,8 @@ use SilverStripe\Security\DefaultPermissionChecker;
 use SilverStripe\Security\Member;
 
 /**
- * Asks the edit rule of the root once for each member. It holds its answers for as long as it lives, so it is
- * for one batch check only.
+ * Asks the view and the edit rule of the root once for each member.
+ * It holds its answers for as long as it lives, so it is for one batch check only.
  */
 class MemoisedRootPermissionChecker implements DefaultPermissionChecker
 {
@@ -17,6 +17,11 @@ class MemoisedRootPermissionChecker implements DefaultPermissionChecker
      * @var array<int, bool>
      */
     private array $canEditByMemberID = [];
+
+    /**
+     * @var array<int, bool>
+     */
+    private array $canViewByMemberID = [];
 
     public function __construct(private DefaultPermissionChecker $checker)
     {
@@ -29,7 +34,7 @@ class MemoisedRootPermissionChecker implements DefaultPermissionChecker
 
     public function canView(?Member $member = null): bool
     {
-        return (bool) $this->checker->canView($member);
+        return $this->canViewByMemberID[$member->ID ?? 0] ??= (bool) $this->checker->canView($member);
     }
 
     public function canDelete(?Member $member = null): bool

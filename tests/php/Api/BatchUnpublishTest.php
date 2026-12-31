@@ -100,7 +100,7 @@ class BatchUnpublishTest extends PageApiTestCase
         $this->assertSame('draft', $body['items'][0]['meta']['status']);
         $this->assertCount(1, $body['errors']);
         $this->assertSame('not_published', $body['errors'][0]['code']);
-        $this->assertSame('The page is not published.', $body['errors'][0]['value']);
+        $this->assertSame('The record is not published.', $body['errors'][0]['value']);
         $this->assertSame((int) $draftChild->ID, $body['errors'][0]['id']);
         $this->assertSame([], $body['removed']);
     }

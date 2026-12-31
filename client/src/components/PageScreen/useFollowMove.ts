@@ -9,7 +9,7 @@ export const OpenedAtContext = createContext(0);
 const readFacts = ({ meta }: ApiRecord) =>
   JSON.stringify([
     meta.status,
-    meta.page?.liveVersion,
+    meta.versioned?.liveVersion,
     meta.page?.previewUrl,
     meta.ancestors?.map(({ ID }) => ID),
   ]);

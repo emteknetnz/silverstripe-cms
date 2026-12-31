@@ -163,14 +163,14 @@ test.each([
 test('Cancel draft changes sends the live version and shows the published values', async () => {
   const server = serveState('modified');
   setHasChildren(server, false);
-  server.content.meta.page!.liveVersion = 7;
+  server.content.meta.versioned!.liveVersion = 7;
   const requests = stubServer(server, [
     [
       operationRequest('rollback'),
       () => {
         server.content = createState('modified', { title: 'About us live', token: '"r2"' });
         server.content.meta.hasChildren = false;
-        server.content.meta.page!.liveVersion = 7;
+        server.content.meta.versioned!.liveVersion = 7;
         server.contentSchema = { ...contentSchema('About us live'), etag: '"r2"' };
         server.tree = listTitled('About us live');
         return json(200, server.content);

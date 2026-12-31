@@ -48,7 +48,7 @@ const PageActions = ({ record, extensions, tools }: RecordActionsProps) => {
       <MoreOptions>
         {(dismiss) => (
           <>
-            {record.meta.page && <PageInformation page={record.meta.page} />}
+            {record.meta.versioned && <PageInformation versioned={record.meta.versioned} />}
             {actions
               .filter(({ group }) => group === 'more')
               .map((action) => renderButton(action, 'btn btn-secondary', dismiss))}

@@ -6,10 +6,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\Records\RecordRepresenter;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Contract\PageApiTestCase;
+use SilverStripe\CMS\Api\MemoisedRootPermissionChecker;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
+use SilverStripe\Security\Permission;
 use SilverStripe\SiteConfig\SiteConfig;
 use SilverStripe\Versioned\RecursiveStagesService;
 
@@ -254,5 +256,100 @@ class PageListQueriesTest extends PageApiTestCase
         $allowed = array_fill(0, 5, true);
         $denied = array_fill(0, 5, false);
         $this->assertSame([$allowed, $denied, $allowed, $denied], $answers);
+    }
+
+    public static function provideViewRuleOfTheRootRunsTheSameQueriesForTwoAndTenRows(): array
+    {
+        return [
+            'editor' => [
+                'codes' => [],
+            ],
+            'editor who can edit any page' => [
+                'codes' => ['SITETREE_EDIT_ALL'],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideViewRuleOfTheRootRunsTheSameQueriesForTwoAndTenRows')]
+    public function testViewRuleOfTheRootRunsTheSameQueriesForTwoAndTenRows(array $codes): void
+    {
+        $this->actAs('editor');
+        foreach ($codes as $code) {
+            Permission::grant($this->findRoleGroup('editor')->ID, $code);
+        }
+        $this->setSiteConfig('OnlyTheseUsers', 'LoggedInUsers');
+        $other = Group::create(['Title' => 'Other']);
+        $other->write();
+        SiteConfig::current_site_config()->ViewerGroups()->add($other);
+        SiteConfig::current_site_config()->ViewerGroups()->add($this->findRoleGroup('editor'));
+        for ($i = 1; $i <= 2; $i++) {
+            $this->createPublishedPage("Row $i");
+        }
+        [$smallItems, $smallQueries] = $this->measureList();
+        for ($i = 3; $i <= 10; $i++) {
+            $this->createPublishedPage("Row $i");
+        }
+        [$largeItems, $largeQueries] = $this->measureList();
+        $this->assertSame(2, $smallItems);
+        $this->assertSame(10, $largeItems);
+        $this->assertGreaterThan(0, $smallQueries);
+        $this->assertSame($smallQueries, $largeQueries);
+    }
+
+    /**
+     * @return array{0: Member, 1: Member, 2: array<int, array<string, mixed>>} The editor, the viewer and two rows
+     */
+    private function createViewRuleRows(): array
+    {
+        $this->actAs('editor');
+        $this->actAs('viewer');
+        $this->setSiteConfig('OnlyTheseUsers', 'LoggedInUsers');
+        SiteConfig::current_site_config()->ViewerGroups()->add($this->findRoleGroup('editor'));
+        $rows = [];
+        foreach (['One', 'Two'] as $title) {
+            $page = $this->createPublishedPage($title);
+            $rows[] = [
+                'ID' => $page->ID,
+                'ClassName' => $page->ClassName,
+                'CanViewType' => $page->CanViewType,
+                'ParentID' => $page->ParentID,
+            ];
+        }
+        $editor = Member::get()->find('Email', 'jig-editor@example.com');
+        $viewer = Member::get()->find('Email', 'jig-viewer@example.com');
+        return [$editor, $viewer, $rows];
+    }
+
+    public function testTwoMembersDoNotShareAViewAnswer(): void
+    {
+        [$editor, $viewer, $rows] = $this->createViewRuleRows();
+        $ids = array_column($rows, 'ID');
+        $checker = new MemoisedRootPermissionChecker(
+            SiteTree::singleton()->getPermissionChecker()->getDefaultPermissions()
+        );
+        $rootAnswers = [];
+        $rowAnswers = [];
+        foreach ([$editor, $viewer, $editor, $viewer] as $member) {
+            $rootAnswers[] = $checker->canView($member);
+            $rowAnswers[] = SiteTree::singleton()->filterApiViewable($rows, $member);
+        }
+        $this->assertSame([true, false, true, false], $rootAnswers);
+        $this->assertSame([$ids, [], $ids, []], $rowAnswers);
+    }
+
+    public function testChangedViewRuleIsSeenInTheSameRequest(): void
+    {
+        [$editor, , $rows] = $this->createViewRuleRows();
+        $ids = array_column($rows, 'ID');
+        $this->actAs('editor');
+        $root = SiteTree::singleton()->getPermissionChecker()->getDefaultPermissions();
+        $group = $this->findRoleGroup('editor');
+        $answers = [SiteTree::singleton()->filterApiViewable($rows, $editor)];
+        SiteConfig::current_site_config()->ViewerGroups()->remove($group);
+        $answers[] = SiteTree::singleton()->filterApiViewable($rows, $editor);
+        SiteConfig::current_site_config()->ViewerGroups()->add($group);
+        $answers[] = SiteTree::singleton()->filterApiViewable($rows, $editor);
+        $this->assertSame([$ids, [], $ids], $answers);
+        $this->assertSame($root, SiteTree::singleton()->getPermissionChecker()->getDefaultPermissions());
     }
 }

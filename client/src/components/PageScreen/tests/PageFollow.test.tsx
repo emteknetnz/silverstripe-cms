@@ -170,7 +170,9 @@ test.each<{ name: string; meta: (source: ApiRecord) => Partial<ApiRecord['meta']
     { name: 'the status', meta: () => ({ status: 'modified' }), reads: 1 },
     {
       name: 'the live version',
-      meta: ({ meta }) => ({ page: { ...meta.page!, liveVersion: meta.page!.liveVersion! + 1 } }),
+      meta: ({ meta }) => ({
+        versioned: { ...meta.versioned!, liveVersion: meta.versioned!.liveVersion! + 1 },
+      }),
       reads: 1,
     },
     {
@@ -182,7 +184,9 @@ test.each<{ name: string; meta: (source: ApiRecord) => Partial<ApiRecord['meta']
     },
     {
       name: 'only the time of the last save',
-      meta: ({ meta }) => ({ page: { ...meta.page!, lastEdited: '2026-04-01 10:00:00' } }),
+      meta: ({ meta }) => ({
+        versioned: { ...meta.versioned!, lastEdited: '2026-04-01 10:00:00' },
+      }),
       reads: 0,
     },
   ],

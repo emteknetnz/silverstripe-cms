@@ -37,19 +37,19 @@ SilverStripe\Admin\Api\Operations\OperationRegistry:
       classes: [SilverStripe\CMS\Model\SiteTree]
       can: canPublish
       writes_live: true
-      handler: SilverStripe\CMS\Api\PublishPageHandler
+      handler: SilverStripe\Versioned\Api\PublishHandler
     - name: unpublish
       classes: [SilverStripe\CMS\Model\SiteTree]
       can: canUnpublish
       confirm: getApiUnpublishConfirm
       writes_live: true
-      handler: SilverStripe\CMS\Api\UnpublishPageHandler
+      handler: SilverStripe\Versioned\Api\UnpublishHandler
     - name: archive
       classes: [SilverStripe\CMS\Model\SiteTree]
       can: canDelete
       confirm: getApiArchiveConfirm
       writes_live: true
-      handler: SilverStripe\CMS\Api\ArchivePageHandler
+      handler: SilverStripe\Versioned\Api\ArchiveRecordHandler
     - name: duplicate
       classes: [SilverStripe\CMS\Model\SiteTree]
       can: canView

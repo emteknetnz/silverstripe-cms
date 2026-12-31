@@ -11,8 +11,8 @@ export const usePageActions = (record: ApiRecord, tools: RecordActionTools): Pag
   const navigate = useNavigate();
   // The first segment of the router path is the section
   const route = `/${useLocation().pathname.split('/')[1]}`;
-  const { can, status, ownedChanges, hasChildren, page } = record.meta;
-  const liveVersion = page?.liveVersion ?? null;
+  const { can, status, ownedChanges, hasChildren, versioned } = record.meta;
+  const liveVersion = versioned?.liveVersion ?? null;
 
   const duplicate = (name: string, label: string, withChildren: boolean): PageAction => ({
     name,

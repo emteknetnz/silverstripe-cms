@@ -64,7 +64,8 @@ const createFrom = (
       ancestors: [],
       extensions,
       etag: token,
-      page: { ...meta.page!, lastEdited, lastPublished },
+      page: meta.page,
+      versioned: { ...meta.versioned!, lastEdited, lastPublished },
     },
   };
 };

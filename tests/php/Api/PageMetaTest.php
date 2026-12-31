@@ -71,10 +71,13 @@ class PageMetaTest extends PageApiTestCase
             'lastEdited' => '2026-05-02 11:30:00',
             'lastPublished' => '2026-05-01 10:00:00',
             'liveVersion' => $liveVersion,
-            'previewUrl' => rtrim(Director::absoluteBaseURL(), '/') . '/about-us?stage=Stage&CMSPreview=1',
         ];
-        $this->assertSame($expected, $content['meta']['page'] ?? null);
-        $this->assertSame($expected, $settings['meta']['page'] ?? null);
+        $previewUrl = rtrim(Director::absoluteBaseURL(), '/') . '/about-us?stage=Stage&CMSPreview=1';
+        $expectedPage = ['previewUrl' => $previewUrl];
+        foreach ([$content, $settings] as $read) {
+            $this->assertSame($expected, $read['meta']['versioned'] ?? null);
+            $this->assertSame($expectedPage, $read['meta']['page'] ?? null);
+        }
         $this->assertGreaterThan($liveVersion, (int) $this->storedDraft($page->ID)->Version);
     }
 
@@ -83,15 +86,15 @@ class PageMetaTest extends PageApiTestCase
         $page = $this->createPage('Draft');
         $this->actAs('administrator');
         $meta = $this->readRecord($this->pageUrl($page))['meta'];
-        $this->assertArrayHasKey('page', $meta);
-        $this->assertArrayHasKey('lastPublished', $meta['page']);
-        $this->assertArrayHasKey('liveVersion', $meta['page']);
-        $this->assertNull($meta['page']['lastPublished']);
-        $this->assertNull($meta['page']['liveVersion']);
-        $this->assertSame($this->storedDraft($page->ID)->LastEdited, $meta['page']['lastEdited']);
+        $this->assertArrayHasKey('versioned', $meta);
+        $this->assertArrayHasKey('lastPublished', $meta['versioned']);
+        $this->assertArrayHasKey('liveVersion', $meta['versioned']);
+        $this->assertNull($meta['versioned']['lastPublished']);
+        $this->assertNull($meta['versioned']['liveVersion']);
+        $this->assertSame($this->storedDraft($page->ID)->LastEdited, $meta['versioned']['lastEdited']);
         $response = $this->sendOperation($page, 'publish', null, 'record', true);
         $this->assertStatus(200, $response);
-        $published = $this->decode($response)['meta']['page'];
+        $published = $this->decode($response)['meta']['versioned'];
         $this->assertSame((int) $this->storedLive($page->ID)->Version, $published['liveVersion']);
         $this->assertSame($this->storedLive($page->ID)->LastEdited, $published['lastPublished']);
     }
@@ -113,6 +116,7 @@ class PageMetaTest extends PageApiTestCase
         $this->assertCount(1, $batch);
         foreach (array_merge($roots, $children, $batch) as $item) {
             $this->assertArrayNotHasKey('page', $item['meta']);
+            $this->assertArrayNotHasKey('versioned', $item['meta']);
         }
     }
 
@@ -125,6 +129,7 @@ class PageMetaTest extends PageApiTestCase
         $answer = $this->decode($response);
         $this->assertArrayHasKey('meta', $answer);
         $this->assertArrayNotHasKey('page', $answer['meta']);
+        $this->assertArrayNotHasKey('versioned', $answer['meta']);
     }
 
     public static function provideDeleteOfAPageIsRefused(): array

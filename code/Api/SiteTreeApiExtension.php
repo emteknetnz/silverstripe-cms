@@ -22,6 +22,7 @@ use SilverStripe\ORM\FieldType\DBField;
 use SilverStripe\Security\InheritedPermissions;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
+use SilverStripe\Security\PermissionChecker;
 use SilverStripe\Versioned\Versioned;
 
 /**
@@ -58,6 +59,8 @@ class SiteTreeApiExtension extends Extension
      */
     private static array $batch_safe_extensions = [
         Versioned::class,
+        // Its canView() only gives the answer of the batch
+        SiteTreeApiExtension::class,
     ];
 
     /**
@@ -80,6 +83,13 @@ class SiteTreeApiExtension extends Extension
      * @var WeakMap<SiteTree, array<int|string, bool>>|null
      */
     private ?WeakMap $preparedDeletable = null;
+
+    /**
+     * For each record, whether each member ID may view it.
+     *
+     * @var WeakMap<SiteTree, array<int|string, bool>>|null
+     */
+    private ?WeakMap $preparedViewable = null;
 
     /**
      * The IDs of the rows that the member may view, in a fixed number of queries for the batch. Each answer equals
@@ -127,22 +137,14 @@ class SiteTreeApiExtension extends Extension
     public function onPrepareApiListPage(array $records, Member $member): void
     {
         $ids = array_map(fn (SiteTree $record) => $record->ID, $records);
+        // A row's operations ask canView(), which SITETREE_EDIT_ALL does not answer
+        $this->prepareViewable($records, $member);
         if (!Permission::checkMember($member, ['ADMIN', 'SITETREE_EDIT_ALL'])) {
-            $checker = $this->getOwner()->getPermissionChecker();
-            // The batch asks the root rule once for each row that inherits it
-            $root = $checker instanceof InheritedPermissions ? $checker->getDefaultPermissions() : null;
-            if ($root) {
-                $checker->setDefaultPermissions(new MemoisedRootPermissionChecker($root));
-            }
-            try {
+            $deletable = $this->checkWithMemoisedRoot(function (PermissionChecker $checker) use ($ids, $member) {
                 $checker->canEditMultiple($ids, $member, false);
                 // canDeleteMultiple() never caches its answer, so each record gets its own through canDelete()
-                $deletable = $checker->canDeleteMultiple($ids, $member, false);
-            } finally {
-                if ($root) {
-                    $checker->setDefaultPermissions($root);
-                }
-            }
+                return $checker->canDeleteMultiple($ids, $member, false);
+            });
             foreach ($records as $record) {
                 $record->setApiPreparedDeletable($member, !empty($deletable[$record->ID]));
             }
@@ -174,6 +176,13 @@ class SiteTreeApiExtension extends Extension
         $this->preparedDeletable ??= new WeakMap();
         $owner = $this->getOwner();
         $this->preparedDeletable[$owner] = [$member->ID => $isDeletable] + ($this->preparedDeletable[$owner] ?? []);
+    }
+
+    public function setApiPreparedViewable(Member $member, bool $isViewable): void
+    {
+        $this->preparedViewable ??= new WeakMap();
+        $owner = $this->getOwner();
+        $this->preparedViewable[$owner] = [$member->ID => $isViewable] + ($this->preparedViewable[$owner] ?? []);
     }
 
     /**
@@ -224,6 +233,14 @@ class SiteTreeApiExtension extends Extension
             'Warning: This page will be unpublished before being sent to the archive.'
             . '\n\nAre you sure you want to proceed?'
         ));
+    }
+
+    /**
+     * The answer of the batch for the member of onPrepareApiListPage(), which equals what canView() works out.
+     */
+    protected function canView(?Member $member = null): ?bool
+    {
+        return $member ? (($this->preparedViewable[$this->getOwner()] ?? [])[$member->ID] ?? null) : null;
     }
 
     /**
@@ -380,16 +397,12 @@ class SiteTreeApiExtension extends Extension
     }
 
     /**
-     * @return array{lastEdited: string, lastPublished: ?string, liveVersion: ?int, previewUrl: string}
+     * @return array{previewUrl: string}
      */
     private function createPageMeta(): array
     {
         $page = $this->getOwner();
-        $live = Versioned::get_by_stage(SiteTree::class, Versioned::LIVE)->byID($page->ID);
         return [
-            'lastEdited' => (string) $page->LastEdited,
-            'lastPublished' => $live ? (string) $live->LastEdited : null,
-            'liveVersion' => $live ? (int) $live->Version : null,
             'previewUrl' => Controller::join_links((string) $page->PreviewLink(), '?stage=Stage&CMSPreview=1'),
         ];
     }
@@ -486,7 +499,9 @@ class SiteTreeApiExtension extends Extension
         if (Permission::checkMember($member, ['ADMIN', 'SITETREE_VIEW_ALL'])) {
             return array_fill_keys($ids, true);
         }
-        $allowed = $this->getOwner()->getPermissionChecker()->canViewMultiple($ids, $member, false);
+        $allowed = $this->checkWithMemoisedRoot(
+            fn (PermissionChecker $checker) => $checker->canViewMultiple($ids, $member, false)
+        );
         $orphanIDs = $this->findOrphanIDs($rows);
         $viewable = [];
         foreach ($ids as $id) {
@@ -495,6 +510,44 @@ class SiteTreeApiExtension extends Extension
             }
         }
         return $viewable;
+    }
+
+    /**
+     * @param SiteTree[] $records
+     */
+    private function prepareViewable(array $records, Member $member): void
+    {
+        if (!$this->canBatch($member)) {
+            return;
+        }
+        $batchable = array_filter($records, fn (SiteTree $record) => $this->isBatchable($record::class));
+        $rows = array_map(fn (SiteTree $record) => ['ID' => $record->ID, 'ParentID' => $record->ParentID], $batchable);
+        $viewable = $this->findViewableIDs($rows, $member);
+        foreach ($batchable as $record) {
+            $record->setApiPreparedViewable($member, isset($viewable[$record->ID]));
+        }
+    }
+
+    /**
+     * Runs a batch check of the page permissions that asks the root rule once for each member, not once for each row
+     * that inherits it.
+     *
+     * @param callable(PermissionChecker): array $check
+     */
+    private function checkWithMemoisedRoot(callable $check): array
+    {
+        $checker = $this->getOwner()->getPermissionChecker();
+        $root = $checker instanceof InheritedPermissions ? $checker->getDefaultPermissions() : null;
+        if ($root) {
+            $checker->setDefaultPermissions(new MemoisedRootPermissionChecker($root));
+        }
+        try {
+            return $check($checker);
+        } finally {
+            if ($root) {
+                $checker->setDefaultPermissions($root);
+            }
+        }
     }
 
     /**

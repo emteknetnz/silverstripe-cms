@@ -101,7 +101,7 @@ const menuRows: MenuRow[] = [
     state: 'modified',
     labels: ['Unpublish', 'Duplicate', 'Unpublish and archive'],
     change: (page) => {
-      page.meta.page!.liveVersion = null;
+      page.meta.versioned!.liveVersion = null;
     },
   },
   {

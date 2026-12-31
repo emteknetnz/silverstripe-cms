@@ -184,6 +184,8 @@ const AddPage = ({ parentId, sectionPath, sectionTitle }: AddPageProps) => {
             attributes={{}}
             data={{
               picker: {
+                kind: 'tree',
+                multiple: false,
                 list: listUrl,
                 selected:
                   typeof parentTitle === 'string' ? [{ ID: parentId, Title: parentTitle }] : [],
