@@ -4,13 +4,13 @@ import {
   getApiUrl,
   inject,
   ListGrid,
-  StatusBadge,
+  RecordStatusBadge,
   useApiRoot,
   useDocumentTitle,
+  formatDateTime,
+  sectionRoute,
 } from '@silverstripe/admin';
 import type { ListGridProps } from '@silverstripe/admin';
-import { formatDateTime } from '../../lib/formatDateTime';
-import { sectionRoute } from '../../lib/sectionRoute';
 import { usePage } from '../../lib/usePage';
 import { usePageBatchActions } from './usePageBatchActions';
 import './PageList.css';
@@ -23,20 +23,6 @@ type PageListProps = {
 };
 
 type CellRenderer = NonNullable<ListGridProps['renderCell']>;
-
-/** The badge of a status, none for a published page, as in the tree */
-const renderStatus = (status: string | undefined) => {
-  if (status === 'draft') {
-    return <StatusBadge status={status} text={_t('Admin.RECORD_STATUS_DRAFT', 'Draft')} />;
-  }
-  if (status === 'modified') {
-    return <StatusBadge status={status} text={_t('Admin.RECORD_STATUS_MODIFIED', 'Modified')} />;
-  }
-  if (status === 'not_localised') {
-    return <StatusBadge text={_t('Admin.RECORD_STATUS_NOT_LOCALISED', 'Not localised')} />;
-  }
-  return null;
-};
 
 /** The right side of the Pages section for the list view: the pages below one parent as a table */
 const PageList = ({ parentId, sectionPath, sectionTitle }: PageListProps) => {
@@ -92,7 +78,7 @@ const PageList = ({ parentId, sectionPath, sectionTitle }: PageListProps) => {
       return (
         <>
           <Link to={`${route}/edit/${item.ID}`}>{title}</Link>
-          {renderStatus(item.meta.status)}
+          <RecordStatusBadge status={item.meta.status} />
         </>
       );
     }

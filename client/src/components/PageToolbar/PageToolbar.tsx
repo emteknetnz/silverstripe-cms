@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { _t, useApiRoot } from '@silverstripe/admin';
-import { sectionRoute } from '../../lib/sectionRoute';
+import { _t, useApiRoot, sectionRoute } from '@silverstripe/admin';
 import { usePage } from '../../lib/usePage';
 import './PageToolbar.css';
 

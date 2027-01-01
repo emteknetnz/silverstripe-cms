@@ -11,9 +11,9 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  sectionRoute,
 } from '@silverstripe/admin';
 import type { ApiRecord } from '@silverstripe/admin';
-import { sectionRoute } from '../../lib/sectionRoute';
 import { usePage } from '../../lib/usePage';
 import ChoiceRadio from './ChoiceRadio';
 import './AddPage.css';

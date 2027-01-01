@@ -1,11 +1,13 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { _t, toast, useFormState } from '@silverstripe/admin';
-import type { ApiRecord, RecordActionTools } from '@silverstripe/admin';
-import type { PageAction } from './pageActionList';
+import type { ApiRecord, RecordActionTools, RecordScreenAction } from '@silverstripe/admin';
 import { usePageOperations } from './usePageOperations';
 
 /** The core actions of the page screen, for the record and the state of the open form */
-export const usePageActions = (record: ApiRecord, tools: RecordActionTools): PageAction[] => {
+export const usePageActions = (
+  record: ApiRecord,
+  tools: RecordActionTools,
+): RecordScreenAction[] => {
   const { isDirty } = useFormState();
   const { isConfirmed, runOperation, notify } = usePageOperations(record);
   const navigate = useNavigate();
@@ -14,7 +16,7 @@ export const usePageActions = (record: ApiRecord, tools: RecordActionTools): Pag
   const { can, status, ownedChanges, hasChildren, versioned } = record.meta;
   const liveVersion = versioned?.liveVersion ?? null;
 
-  const duplicate = (name: string, label: string, withChildren: boolean): PageAction => ({
+  const duplicate = (name: string, label: string, withChildren: boolean): RecordScreenAction => ({
     name,
     label,
     group: 'more',
@@ -39,7 +41,7 @@ export const usePageActions = (record: ApiRecord, tools: RecordActionTools): Pag
     },
   });
 
-  const actions: PageAction[] = [];
+  const actions: RecordScreenAction[] = [];
   if (can.publish) {
     const isPublished = status === 'published' && ownedChanges !== true && !isDirty;
     const label = isPublished

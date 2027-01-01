@@ -9,8 +9,8 @@ import {
   useDocumentTitle,
   useExtensions,
   useQueryClient,
+  sectionRoute,
 } from '@silverstripe/admin';
-import { sectionRoute } from '../../lib/sectionRoute';
 import { usePage } from '../../lib/usePage';
 import { getModeQuery, type PreviewMode } from '../../lib/usePreviewMode';
 import PagePreview from '../PagePreview/PagePreview';

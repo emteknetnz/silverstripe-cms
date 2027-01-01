@@ -1,8 +1,15 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { _t, callApi, getApiUrl, Tree, useMutation, useQueryClient } from '@silverstripe/admin';
+import {
+  _t,
+  callApi,
+  getApiUrl,
+  Tree,
+  useMutation,
+  useQueryClient,
+  sectionRoute,
+} from '@silverstripe/admin';
 import type { ApiRecord, MovePosition, TreeItemNode } from '@silverstripe/admin';
-import { sectionRoute } from '../../lib/sectionRoute';
 import { usePage } from '../../lib/usePage';
 import { buildMoveRequest } from './buildMoveRequest';
 import './PageTree.css';

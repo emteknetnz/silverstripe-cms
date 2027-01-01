@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useRef } from 'react';
+import { createContext, useContext } from 'react';
+import { useFollowRecord } from '@silverstripe/admin';
 import type { ApiRecord, RecordActionTools } from '@silverstripe/admin';
 import { usePage } from '../../lib/usePage';
 
@@ -17,24 +18,13 @@ const readFacts = ({ meta }: ApiRecord) =>
 /** Reads the open form again when a new answer of the shared read differs from its record */
 export const useFollowMove = (record: ApiRecord, tools: RecordActionTools, isBusy: boolean) => {
   const { data: page, dataUpdatedAt } = usePage(record.ID);
-  const seenAt = useRef(useContext(OpenedAtContext));
-  const latestRecord = useRef(record);
-  useLayoutEffect(() => {
-    latestRecord.current = record;
-  });
-
-  useEffect(() => {
-    // A save or an action reads the form itself, so the answer waits until it has ended
-    if (isBusy || page === undefined || page === null || seenAt.current === dataUpdatedAt) {
-      return undefined;
-    }
-    // TanStack Query renders the record that an action has just read one timer after its write
-    const timer = setTimeout(() => {
-      seenAt.current = dataUpdatedAt;
-      if (readFacts(page) !== readFacts(latestRecord.current)) {
-        void tools.run('follow-move', tools.refreshRecord);
-      }
-    });
-    return () => clearTimeout(timer);
+  useFollowRecord({
+    record,
+    tools,
+    isBusy,
+    latest: page,
+    latestAt: dataUpdatedAt,
+    openedAt: useContext(OpenedAtContext),
+    readFacts,
   });
 };
