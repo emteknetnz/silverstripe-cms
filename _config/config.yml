@@ -2,7 +2,7 @@
 Name: cmsmodals
 ---
 SilverStripe\Admin\Api\Forms\RecordlessFormHandler:
-  link_modal_form_factories:
+  form_factories:
     editorInternalLink: SilverStripe\CMS\Forms\InternalLinkFormFactory
     editorAnchorLink: SilverStripe\CMS\Forms\AnchorLinkFormFactory
 ---

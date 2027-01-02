@@ -209,7 +209,7 @@ test('inside a dialog the field works with the page of the form', async () => {
   expect(posts).toHaveLength(1);
   expect(posts[0]).toMatchObject({ body: { PageID: 6, Anchor: 'draft' } });
   expect(onSubmit.mock.calls).toEqual([
-    [{ PageID: 6, Anchor: 'draft', Description: '', TargetBlank: null }],
+    [{ PageID: 6, Anchor: 'draft', Description: '', TargetBlank: null }, {}],
   ]);
 });
 
